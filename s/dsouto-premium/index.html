@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSouto Barbearia: proposta de site, não oficial</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Protótipo de site de barbearia. A rolagem leva o visitante da calçada até a cadeira, depois ele escolhe o corte no espelho e monta a comanda para marcar o horário.">
+<style>
+@font-face{font-family:Rozha;src:url(../../m/499f9b67a088cb.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Sans;src:url(../../m/a6a86ff01bc8a5.woff2) format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:Mono;src:url(../../m/254b02b2128c9f.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Mono;src:url(../../m/2ccc2401d97056.woff2) format('woff2');font-weight:500;font-display:swap}
+:root{--noite:#07110f;--verde:#0e2620;--couro:#74251b;--luz:#e9ab55;--piso:#efe3cc;--tinta:#17120d;--e:cubic-bezier(.22,1,.36,1);--g:clamp(18px,4vw,64px)}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{background:var(--noite);color-scheme:dark}
+body{font:400 17px/1.55 Sans,system-ui,sans-serif;color:var(--piso);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Rozha,Georgia,serif;font-weight:400;line-height:1;text-wrap:balance}
+a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--luz);outline-offset:3px}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;font-weight:600;text-decoration:none;border-radius:3px;transition:background .25s,color .25s}
+.b.luz{background:var(--luz);color:var(--tinta)}.b.luz:hover{background:#f6c57b}
+.b.fio{border:1px solid rgba(239,227,204,.55);background:rgba(7,17,15,.4)}.b.fio:hover{background:var(--piso);color:var(--tinta)}
+
+nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:26px;padding:14px var(--g);transition:background .4s}
+nav.cheio{background:rgba(7,17,15,.94)}
+nav .m{font:400 25px/1 Rozha,serif;text-decoration:none;margin-right:auto;opacity:0;transition:opacity .4s;pointer-events:none}
+nav.nome .m{opacity:1;pointer-events:auto}
+nav a:not(.m):not(.b){text-decoration:none;font-size:15px;padding:12px 0}nav a:not(.b):hover{color:var(--luz)}
+nav .b{min-height:44px;padding:0 20px;font-size:15px}
+
+.entrada{height:420vh;position:relative}
+.palco{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#050b0a}
+.palco canvas,.palco>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.palco::after{content:"";position:absolute;inset:auto 0 0;height:55%;background:linear-gradient(transparent,rgba(4,9,8,.88));pointer-events:none}
+.fala{position:absolute;z-index:2;left:var(--g);right:var(--g);bottom:clamp(26px,5vh,56px);transition:opacity .5s,transform .8s var(--e),visibility 0s .5s}
+.fala h1{font-size:clamp(34px,4.4vw,64px);max-width:15ch}
+#f1{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.role{display:flex;align-items:center;gap:12px;font-weight:600;white-space:nowrap}
+.role svg{width:22px;animation:desce 2s var(--e) infinite}@keyframes desce{50%{transform:translateY(6px)}}
+#f2{text-align:center}#f2 p{font:400 clamp(40px,6vw,88px)/1 Rozha,serif;margin-bottom:26px;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+#f2 div{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.fora{opacity:0;transform:translateY(22px);visibility:hidden}.fala:not(.fora){transition:opacity .5s,transform .8s var(--e)}
+
+.navalha{position:relative;background:var(--noite);display:grid;grid-template-columns:7fr 5fr;align-items:end}
+.navalha figure{overflow:hidden;height:min(92vh,60vw)}
+.navalha img{width:100%;height:112%;object-fit:cover;object-position:40% 50%;display:block;will-change:transform}
+.navalha div{padding:0 var(--g) clamp(48px,9vh,110px) clamp(28px,4vw,64px)}
+.navalha h2{font-size:clamp(42px,5.4vw,84px);margin-bottom:24px}
+.navalha p{max-width:40ch;color:#d9ccb3}
+
+.piso{height:clamp(40px,6vw,84px);background:repeating-conic-gradient(#0c0d0b 0 25%,var(--piso) 0 50%) 50% 0/clamp(80px,12vw,168px) 100%;background-size:clamp(40px,6vw,84px) clamp(40px,6vw,84px)}
+
+.espelho{background:var(--verde);padding:clamp(72px,12vh,130px) var(--g);display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(32px,6vw,100px);align-items:center}
+.aro{position:relative;width:100%;max-width:640px;aspect-ratio:1;border-radius:50%;justify-self:center;padding:clamp(10px,1.4vw,18px);
+ background:conic-gradient(from 210deg,#5d3b18,#e8b871 12%,#8c5a26 24%,#f3d39a 38%,#7b4d1f 52%,#d39d53 66%,#6b431b 82%,#5d3b18);box-shadow:0 40px 80px rgba(0,0,0,.45)}
+.vidro{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#10251f;isolation:isolate}
+.vidro img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:circle(0 at 50% 100%);z-index:0}
+.vidro img.antes{clip-path:none;z-index:1}.vidro img.on{clip-path:circle(120% at 50% 100%);z-index:2;transition:clip-path .9s var(--e)}
+.vidro::after{content:"";position:absolute;inset:0;z-index:3;background:linear-gradient(115deg,rgba(255,255,255,.16),transparent 28% 62%,rgba(255,255,255,.07) 63%,transparent 74%);pointer-events:none}
+.espelho h2{font-size:clamp(38px,4.6vw,70px);margin-bottom:14px}
+.espelho>div>p{color:#c9d2c4;margin-bottom:26px;max-width:42ch}
+.cortes button{display:block;width:100%;text-align:left;padding:17px 0;border-top:1px solid rgba(239,227,204,.22);font:400 clamp(23px,2.3vw,33px)/1.1 Rozha,serif;color:#93a69a;transition:color .3s,padding .5s var(--e)}
+.cortes button:hover{color:var(--piso)}.cortes button[aria-pressed=true]{color:var(--luz);padding-left:18px}
+.espelho .b{margin-top:22px}
+
+.caixa{background:var(--couro);padding:clamp(72px,12vh,130px) var(--g) 0;overflow:hidden}
+.caixa header{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap;margin-bottom:clamp(36px,6vh,64px)}
+.caixa h2{font-size:clamp(44px,6.6vw,104px)}.caixa header p{max-width:36ch;color:#f0d9c4}
+.mesa{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:start;max-width:1240px;margin:auto}
+.maq{background:linear-gradient(#26282b,#131416);border-radius:18px 18px 10px 10px;padding:clamp(16px,2.2vw,30px);box-shadow:0 30px 60px rgba(30,5,0,.5),inset 0 1px 0 rgba(255,255,255,.14);margin-bottom:clamp(56px,10vh,110px)}
+.lcd{background:linear-gradient(#c9cfb6,#aab294);color:#1c2113;font:500 clamp(18px,2.3vw,29px)/1.2 Mono,monospace;min-height:74px;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;text-align:right;padding:10px 18px;box-shadow:inset 0 3px 8px rgba(0,0,0,.4)}
+.maq fieldset{border:0;padding:0;margin-top:20px}.maq legend{font-size:14px;color:#b9b5ab;padding:0;margin-bottom:8px}
+.tec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.tec.d{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tec button{min-height:56px;padding:4px;border-radius:7px;background:linear-gradient(#f7f1e4,#dcd3c0);color:#1b1a16;font-weight:600;font-size:16px;line-height:1.15;box-shadow:0 4px 0 #8b8169,0 6px 10px rgba(0,0,0,.4);transition:transform .08s,box-shadow .08s}
+.tec small{display:block;font-weight:400;font-size:13px}
+.tec button:active,.tec button[aria-pressed=true]{transform:translateY(4px);box-shadow:0 0 0 #8b8169}
+.tec button[aria-pressed=true]{background:linear-gradient(#f0b863,#d9963c)}
+.saida{position:relative}
+.saida::before{content:"";display:block;height:16px;border-radius:9px;background:#120907;box-shadow:inset 0 3px 5px #000;position:relative;z-index:2}
+.rolo{overflow:hidden;margin:-8px 14px 0;position:relative;z-index:3;padding-bottom:34px}
+.papel{background:#fbf6ea;color:#1d1a15;font:400 15px/1.5 Mono,monospace;padding:34px 22px 40px;filter:drop-shadow(0 12px 12px rgba(30,5,0,.35));
+ --z:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;-webkit-mask:var(--z);mask:var(--z);transform:translateY(-100%);transition:transform 1.4s steps(26)}
+.visto .papel{transform:none}
+.papel h3{font-size:32px;text-align:center}.papel .c{text-align:center}
+.papel hr{border:0;border-top:1px dashed #9f9682;margin:16px 0}
+.papel dl{display:grid;gap:0}.papel dl div{display:grid;grid-template-columns:auto 1fr;gap:16px;overflow:hidden;padding:4px 0}.papel dd{margin:0;text-align:right;font-weight:500}
+.papel dd.novo{animation:imp .5s steps(9)}@keyframes imp{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.papel .b{width:100%;background:#1d6b43;color:#fff;font-family:Sans,sans-serif;margin-top:18px}.papel .b:hover{background:#14532f}
+#aviso{min-height:1.5em;margin-top:10px;color:#9b2412;font-family:Sans,sans-serif;text-align:center}
+
+.rua{position:relative;min-height:92vh;display:flex;align-items:flex-end;background:#050b0a}
+.rua>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.rua::after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(transparent,rgba(4,9,8,.93) 72%)}
+.rua section{position:relative;z-index:2;width:100%;padding:0 var(--g) 40px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end}
+.rua h2{font-size:clamp(38px,5vw,78px);margin-bottom:22px}.rua h3{font-size:22px;margin-bottom:6px;color:var(--luz)}
+footer{background:#050b0a;padding:26px var(--g) 40px;font-size:14px;color:#a9ad9e}footer p{max-width:88ch}
+
+dialog{margin:auto;border:0;border-radius:6px;background:#fbf6ea;color:#1d1a15;padding:30px;width:min(480px,calc(100vw - 32px))}dialog::backdrop{background:rgba(5,8,7,.75)}
+dialog h2{font-size:30px;margin-bottom:12px}dialog blockquote{margin:16px 0;padding:16px;background:#dcf3cf;border-radius:10px}
+dialog .b{background:#1d1a15;color:#fff;margin-right:8px}dialog .b+.b{background:none;color:inherit;border:1px solid}
+
+@media(max-width:800px){
+ body{font-size:16px}nav a:not(.m):not(.b){display:none}
+ #f1{flex-direction:column;align-items:flex-start;gap:16px}#f2 .b{flex:1 1 150px;padding:0 12px}
+ .entrada{height:360vh}
+ .navalha,.espelho,.mesa,.rua section{grid-template-columns:minmax(0,1fr)}
+ .navalha figure{height:78vw}.navalha div{padding:36px var(--g) 64px}
+ .espelho{padding-top:64px}.mesa{gap:0}.maq{margin-bottom:34px}.saida{margin-bottom:30px}
+ .tec.d{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .rua{min-height:100vh}.rua section{gap:22px}.rua>img{height:62%}.rua::after{inset:20% 0 0;background:linear-gradient(transparent,#050b0a 48%)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.entrada{height:100vh}.papel{transform:none}}
+</style></head><body>
+<nav id="nav" aria-label="Principal"><a class="m" href="#topo">DSouto</a><a href="#cortes">Cortes</a><a href="#onde">Onde fica</a><a class="b luz" href="#comanda">Marcar horário</a></nav>
+
+<div class="entrada" id="topo"><div class="palco">
+ <img src="../../m/2acc789459727f.webp" alt="Fachada de barbearia ao anoitecer, com a porta aberta e a cadeira de couro ao fundo"><canvas id="filme" aria-hidden="true"></canvas>
+ <div class="fala" id="f1"><h1>Barbearia no Setor Central do Gama</h1><span class="role">Role para entrar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v17M5 13l7 7 7-7"/></svg></span></div>
+ <div class="fala fora" id="f2"><p>Sua cadeira está livre.</p><div><a class="b luz" href="#comanda">Marcar horário</a><a class="b fio" href="#cortes">Escolher o corte</a></div></div>
+</div></div>
+
+<main>
+<section class="navalha"><figure><img id="foto" src="../../m/bdc6cb951c7226.webp" alt="Barbeiro faz o contorno da barba com navalha"></figure>
+ <div><h2>Encoste a cabeça. O resto é com a gente.</h2><p>Corte, barba ou os dois. Você diz como quer sair daqui, e o barbeiro cuida de cada linha até o acabamento.</p></div></section>
+<div class="piso"></div>
+<section class="espelho" id="cortes"><div class="aro"><div class="vidro" id="vidro"></div></div>
+ <div><h2>Olhe no espelho</h2><p>Toque em um estilo. Se gostar, leve para a comanda e o barbeiro já sabe o que você quer.</p><div class="cortes" id="lista"></div><a class="b luz" href="#comanda" id="levar">Quero este corte</a></div></section>
+<section class="caixa" id="comanda"><header><h2>Monte sua comanda</h2><p>Escolha o serviço, o dia e o período. A barbearia confirma o horário e o valor pelo WhatsApp.</p></header>
+ <div class="mesa"><div class="maq"><div class="lcd" id="lcd" aria-live="polite">BOAS-VINDAS</div>
+  <fieldset><legend>Serviço</legend><div class="tec" data-g="servico"></div></fieldset><fieldset><legend>Dia</legend><div class="tec d" data-g="dia"></div></fieldset><fieldset><legend>Período</legend><div class="tec" data-g="periodo"></div></fieldset></div>
+ <div class="saida" id="saida"><div class="rolo"><div class="papel"><h3>DSouto</h3><p class="c">Setor Central, Gama</p><hr><dl id="linhas"></dl><hr><dl><div><dt>Valor</dt><dd>a confirmar</dd></div></dl><button class="b" id="enviar">Enviar pelo WhatsApp</button><p id="aviso" role="status"></p></div></div></div></div></section>
+<div class="rua" id="onde"><img src="../../m/2acc789459727f.webp" alt="" loading="lazy"><section><div><h2>A porta está aberta</h2><a class="b luz" href="https://www.google.com/maps/search/?api=1&query=Barbearia+DSouto+Setor+Central+Gama+DF" target="_blank" rel="noopener">Ver no mapa</a></div><div><h3>Endereço</h3><p>Quadra 1, nº 25<br>Setor Central, Gama, DF</p></div><div><h3>WhatsApp</h3><p>A confirmar<br>Horários: a confirmar</p></div></section></div>
+</main>
+<footer><p>Protótipo de demonstração, ainda não aprovado pela barbearia. Endereço e telefone vieram de um cadastro público e precisam ser confirmados. Lugar e pessoas das imagens foram criados por inteligência artificial e são ilustrativos.</p></footer>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Mensagem pronta</h2><p>No site publicado, este botão abre o WhatsApp da barbearia com o texto abaixo. Nesta demonstração, nada foi enviado.</p><blockquote id="msg"></blockquote><button class="b" id="copiar">Copiar texto</button><button class="b" id="fechar">Voltar</button></dialog>
+
+<script>
+const DEMO=true, TEL='';           // DEMO=false: o botão passa a abrir o WhatsApp de verdade
+const CORTES=[['Degradê baixo com contorno marcado','../../m/4def08c26b5f5b.webp'],['Cachos curtos com degradê','../../m/f69ba327be7e87.webp'],['Penteado para trás com barba cheia','../../m/2e06583a3199ff.webp'],['Volume natural em cima','../../m/cbd678bdcb8d49.webp']];
+</script>
+<script>
+{const $=i=>document.getElementById(i),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* espelho */
+let atual=0;const pedido={};
+CORTES.forEach(([n,src],i)=>{const im=new Image();im.src=src;im.alt=i?'':n;$('vidro').append(im);
+ const b=document.createElement('button');b.textContent=n;b.onclick=()=>mostra(i);$('lista').append(b)});
+const ims=[...$('vidro').children],bts=[...$('lista').children];
+function mostra(i){ims.forEach((m,k)=>{m.classList.toggle('antes',k===atual&&k!==i);m.classList.remove('on');m.alt=k===i?CORTES[i][0]:''});void ims[i].offsetWidth;ims[i].classList.add('on');bts.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));atual=i}
+mostra(0);
+$('levar').onclick=()=>{poe('estilo',CORTES[atual][0]);if(!pedido.servico)poe('servico',atual===2?'Corte + barba':'Corte')};
+/* comanda */
+const dias=[];{const d=new Date();for(let i=0;dias.length<6;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);const s=['domingo','segunda','terça','quarta','quinta','sexta','sábado'][x.getDay()];dias.push([s+', '+x.getDate()+'/'+(x.getMonth()+1),i?s.slice(0,3):'hoje',x.getDate()+'/'+(x.getMonth()+1)])}}
+const OPC={servico:[['Corte'],['Barba'],['Corte + barba']],dia:dias,periodo:[['Manhã'],['Tarde'],['Noite']]};
+document.querySelectorAll('[data-g]').forEach(c=>{const g=c.dataset.g;for(const [v,r,s] of OPC[g]){const b=document.createElement('button');b.type='button';b.textContent=r||v;if(s){const m=document.createElement('small');m.textContent=s;b.append(m)}b.dataset.v=v;b.onclick=()=>poe(g,v);c.append(b)}});
+const ROT={servico:'Serviço',estilo:'Estilo',dia:'Dia',periodo:'Período'};
+for(const k in ROT){const d=document.createElement('div');d.innerHTML='<dt>'+ROT[k]+'</dt><dd id="l-'+k+'">-</dd>';$('linhas').append(d)}
+function poe(k,v){pedido[k]=v;const e=$('l-'+k);e.textContent=v;e.classList.remove('novo');void e.offsetWidth;e.classList.add('novo');$('lcd').textContent=v.toUpperCase();$('aviso').textContent='';
+ document.querySelectorAll('[data-g="'+k+'"] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+$('enviar').onclick=()=>{const f=['servico','dia','periodo'].filter(k=>!pedido[k]).map(k=>({servico:'o serviço',dia:'o dia',periodo:'o período'})[k]);
+ if(f.length){$('aviso').textContent='Falta escolher '+f.join(' e ')+'.';return}
+ const t='Olá, DSouto! Quero marcar '+pedido.servico.toLowerCase()+(pedido.estilo?' ('+pedido.estilo.toLowerCase()+')':'')+' para '+pedido.dia+', período da '+pedido.periodo.toLowerCase()+'. Tem horário?';
+ if(!DEMO){location.href='https://wa.me/'+TEL+'?text='+encodeURIComponent(t);return}
+ $('msg').textContent=t;$('copiar').textContent='Copiar texto';$('dlg').showModal()};
+$('fechar').onclick=()=>$('dlg').close();
+$('copiar').onclick=()=>navigator.clipboard.writeText($('msg').textContent).then(()=>$('copiar').textContent='Copiado',()=>$('copiar').textContent='Selecione e copie');
+new IntersectionObserver((e,o)=>e.forEach(x=>{if(x.isIntersecting){$('saida').classList.add('visto');o.disconnect()}}),{threshold:.15}).observe($('saida'));
+/* filme movido pela rolagem */
+window.liga=Q=>{const cv=$('filme'),cx=cv.getContext('2d'),N=Q.length,mapa=new Map();let alvo=0,pos=0,sujo=true,ultimo=null,larg=0;
+ const blob=i=>{const s=atob(Q[i]),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);return new Blob([u],{type:'image/webp'})};
+ function pega(i){if(i<0||i>=N)return null;let e=mapa.get(i);if(!e){e={};mapa.set(i,e);fetch(Q[i]).then(r=>r.blob()).then(b=>createImageBitmap(b)).then(b=>{if(mapa.get(i)!==e)return b.close();e.b=b;sujo=true});
+   if(mapa.size>28){let far=-1,d=-1;for(const k of mapa.keys()){const q=Math.abs(k-pos);if(q>d&&k!==i){d=q;far=k}}const o=mapa.get(far);if(o.b&&o.b!==ultimo)o.b.close();mapa.delete(far)}}return e.b||null}
+ function mede(){const r=Math.min(devicePixelRatio||1,2);cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r;larg=innerWidth;sujo=true}
+ function pinta(b,a){const s=Math.max(cv.width/b.width,cv.height/b.height),w=b.width*s,h=b.height*s;cx.globalAlpha=a;cx.drawImage(b,(cv.width-w)/2,(cv.height-h)*.2,w,h)}
+ function quadro(){const T=$('topo'),y=scrollY,curso=T.offsetHeight-innerHeight*1.35;const p=calmo?0:Math.min(1,Math.max(0,y/curso));alvo=p*(N-1);
+  const antes=pos;pos+=(alvo-pos)*.16;if(Math.abs(alvo-pos)<.01)pos=alvo;
+  if(y<T.offsetHeight&&(sujo||antes!==pos)){sujo=false;const i=Math.floor(pos),t=pos-i;for(let k=-2;k<7;k++)pega(i+k);const a=pega(i),b=pega(i+1);
+   if(a){pinta(a,1);if(b&&t>.02)pinta(b,t);ultimo=a}}
+  const q=pos/(N-1);$('f1').classList.toggle('fora',!calmo&&q>.05);$('f2').classList.toggle('fora',q<.93);
+  $('nav').classList.toggle('nome',q>.4||y>T.offsetHeight-80);$('nav').classList.toggle('cheio',y>T.offsetHeight-80);
+  const f=$('foto'),r=f.parentNode.getBoundingClientRect();if(!calmo&&r.bottom>0&&r.top<innerHeight)f.style.transform='translateY('+(-10.7*(1-Math.min(1,Math.max(0,r.bottom/(innerHeight+r.height))))).toFixed(2)+'%)';
+  requestAnimationFrame(quadro)}
+ addEventListener('resize',()=>{if(innerWidth!==larg||!/Mobi/.test(navigator.userAgent))mede()});mede();quadro();window.__pos=()=>[pos,N]};
+}
+</script>
+<script>{const Q=["../../m/2acc789459727f.webp", "../../m/75bfbfebfaf405.webp", "../../m/9a638d067a7f62.webp", "../../m/d38da672e1bfd7.webp", "../../m/28cdc92d6cce72.webp", "../../m/2e1f2b4527249a.webp", "../../m/90d426028841bb.webp", "../../m/73ac41285883f2.webp", "../../m/c9eb22f6de0fa3.webp", "../../m/f7080fd2c8153d.webp", "../../m/d0d242b5805354.webp", "../../m/40247b9a5ddc04.webp", "../../m/01bac6cb1ff25a.webp", "../../m/3f6ae850298f22.webp", "../../m/564229bcc04ffe.webp", "../../m/798038d61d0949.webp", "../../m/df69c7db04db68.webp", "../../m/d09c2972629edf.webp", "../../m/ccfd0698a601bd.webp", "../../m/1ce70cdc1f3c7b.webp", "../../m/9da28678f1ab13.webp", "../../m/30bd49af9ef50d.webp", "../../m/60271a7de1f288.webp", "../../m/f540bba90adc90.webp", "../../m/501476781bbb29.webp", "../../m/799e8dc004446b.webp", "../../m/caa4d7bba03300.webp", "../../m/257f731e7992a3.webp", "../../m/475ec0f4934d74.webp", "../../m/81534de0b09a9c.webp", "../../m/03d3c0ba8bfd58.webp", "../../m/946aec9b98fed9.webp", "../../m/02cb932231ac0e.webp", "../../m/c8410ed86f16ff.webp", "../../m/318718b1c96130.webp", "../../m/727888fe068b00.webp", "../../m/706f8833baf4b8.webp", "../../m/db93dbd1cf0c12.webp", "../../m/d8b269fa98caf9.webp", "../../m/efd9babaac138c.webp", "../../m/994aa6f7c7b27c.webp", "../../m/9d3050bfc47bbd.webp", "../../m/93b2d0f055a178.webp", "../../m/f5971bc77be733.webp", "../../m/4bd87489e07ead.webp", "../../m/649c96ba9578fe.webp", "../../m/4e05f0cc2e9972.webp", "../../m/207a8810c0da8f.webp", "../../m/c800728adad159.webp", "../../m/9377912c9b0876.webp", "../../m/9a46e9d89c61b7.webp", "../../m/52c5f77381143a.webp", "../../m/c50b17d46a55bb.webp", "../../m/bb97888d49fd4a.webp", "../../m/c717921829cddc.webp", "../../m/ec8c70c0df114a.webp", "../../m/11a4e4dd8308c8.webp", "../../m/075d8e0f149026.webp", "../../m/5cf529338c4472.webp", "../../m/7ec83bb46fa6e2.webp", "../../m/5b135e70fa69f4.webp", "../../m/1dd0f0768bb8e7.webp", "../../m/3ccc09635db62b.webp", "../../m/a683eb81cb15fa.webp", "../../m/5098cfca687e8a.webp", "../../m/8b50c00a0a3c78.webp", "../../m/c1f752a0dcb9c6.webp", "../../m/93d2cdfe71287a.webp", "../../m/5eaf8a497d1086.webp", "../../m/c8fc05eafc4b13.webp", "../../m/d182955a51e0cd.webp", "../../m/4e625598e7f339.webp", "../../m/3992776ad7064b.webp", "../../m/41a7152bc45cd5.webp", "../../m/6d6c11498232f2.webp", "../../m/881f536de01257.webp", "../../m/6f9d91d652d460.webp", "../../m/6b97a6c73b91c1.webp", "../../m/854b97e69a1e08.webp", "../../m/07e9b19d8edd83.webp", "../../m/e6a46711787d79.webp", "../../m/d17b85db09ff16.webp", "../../m/28a0bbcd746228.webp", "../../m/8dce20c52fd197.webp", "../../m/d47cae7f78b7f5.webp", "../../m/7fea4f8ec65784.webp", "../../m/5e2f5431543987.webp", "../../m/1eeefff6612925.webp", "../../m/0872397738358c.webp", "../../m/8d8d4377605523.webp", "../../m/ec6d57459569be.webp", "../../m/30a434e6513f1c.webp", "../../m/b1da8646ab6d20.webp", "../../m/caffed00a4acf4.webp", "../../m/ce04b26fe48977.webp", "../../m/410f6c18dab893.webp", "../../m/13f9e884220c6d.webp"];liga(Q);addEventListener('load',async()=>{for(const u of Q)await fetch(u).then(r=>r.blob()).catch(()=>0)})}</script>
+<style>html{scroll-behavior:smooth;scroll-padding-top:56px}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style>
+</body></html>

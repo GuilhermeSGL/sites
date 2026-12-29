@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSouto Barbearia: proposta de site, não oficial</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Protótipo de site de barbearia com visual de rua, em preto, concreto e laranja. Uma máquina raspa a tela e revela o título. O visitante escolhe o serviço e o corte e pede horário.">
+<style>
+@font-face{font-family:Anton;src:url(../../m/d338c88877c518.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Barlow;src:url(../../m/f1615be4b4dacc.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Barlow;src:url(../../m/e942293a09b866.woff2) format('woff2');font-weight:600;font-display:swap}
+:root{--p:#121110;--l:#ff5c1c;--c:#d3cfc7;--g:clamp(18px,3.4vw,52px);--e:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:64px;color-scheme:dark;background:var(--p)}
+body{font:400 18px/1.5 Barlow,Arial,sans-serif;background:var(--p);color:#f3f0ea;overflow-x:clip;padding-bottom:76px}
+h1,h2,h3,.an{font:400 1em/1.02 Anton,Impact,sans-serif;text-transform:uppercase}
+a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;background:var(--l);color:var(--p);font-weight:600;text-decoration:none;transition:background .2s,color .2s}.b:hover{background:#fff}
+nav{position:absolute;z-index:6;top:0;left:0;width:58.33%;display:flex;align-items:center;gap:0;padding:18px var(--g)}
+nav .m{font:400 30px/1 Anton,sans-serif;text-decoration:none;margin-right:auto;background:var(--p);padding:8px 12px 9px;margin-left:-12px}
+nav a:not(.m){text-decoration:none;font-weight:600;padding:12px 14px;background:var(--p);color:#fff}nav a:not(.m):hover{color:var(--l)}
+.topo{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);height:calc(100vh - 76px);height:calc(100svh - 76px);min-height:560px}
+.raspa{position:relative;background:var(--l);color:var(--p);overflow:hidden;touch-action:pan-y;cursor:none}
+.raspa h1{position:absolute;left:var(--g);right:12px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;font-size:min(11.9vw,22.5vh);line-height:1.1;padding-top:34px}
+.raspa h1 span{display:block;white-space:nowrap}
+.raspa canvas{position:absolute;inset:0;width:100%;height:100%}
+#maq{position:absolute;left:0;top:0;width:96px;pointer-events:none;will-change:transform;filter:drop-shadow(0 12px 14px rgba(0,0,0,.55))}
+.dica{position:absolute;z-index:3;left:var(--g);bottom:20px;font-weight:600;background:var(--p);color:#fff;padding:7px 12px;pointer-events:none}
+.topo figure{overflow:hidden}.topo img{width:100%;height:100%;object-fit:cover;object-position:62% 45%;display:block}
+.serv{padding:clamp(64px,11vh,120px) var(--g)}.serv h2,.gal h2{font-size:clamp(46px,7vw,112px);margin-bottom:32px}
+.linha{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr) auto;gap:24px;align-items:center;width:100%;text-align:left;border-top:2px solid #45423e;padding:22px 0;position:relative;transition:padding .45s var(--e),color .2s;isolation:isolate}
+.linha:last-child{border-bottom:2px solid #45423e}.linha .an{font-size:clamp(34px,5vw,76px)}
+.linha::before{content:"";position:absolute;inset:-2px calc(-1*var(--g));background:var(--l);z-index:-1;clip-path:inset(0 100% 0 0);transition:clip-path .55s var(--e)}
+.linha[aria-pressed=true]{color:var(--p)}.linha[aria-pressed=true]::before{clip-path:inset(0)}
+@media(hover:hover){.linha:hover{padding-left:20px}}
+.linha i{font-style:normal;font-weight:600}
+.gal{background:var(--c);color:var(--p);padding:clamp(64px,11vh,120px) 0 clamp(64px,11vh,120px)}
+.gal header{padding:0 var(--g);display:flex;justify-content:space-between;align-items:end;gap:20px}.gal header div{display:flex;gap:8px;margin-bottom:36px}
+.gal header button{width:54px;height:54px;background:var(--p);color:#fff;font-size:24px}.gal header button:hover{background:var(--l);color:var(--p)}
+.trilho{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 var(--g);scroll-padding:0 var(--g);scrollbar-width:none}
+.trilho button{flex:0 0 min(78vw,480px);scroll-snap-align:start;text-align:left;position:relative}
+.trilho .f{display:block;aspect-ratio:4/5;overflow:hidden;background:#222;position:relative}
+.trilho img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s var(--e)}.trilho button:hover img{transform:scale(1.05)}
+.trilho .f::after{content:"";position:absolute;inset:0;background:var(--l);mix-blend-mode:multiply;clip-path:inset(100% 0 0);transition:clip-path .6s var(--e)}
+.trilho [aria-pressed=true] .f::after{clip-path:inset(0)}
+.trilho .an{display:block;font-size:30px;margin-top:14px}.trilho small{font-size:16px;font-weight:600}
+.casa{background:var(--l);color:var(--p);padding:clamp(64px,11vh,120px) var(--g);display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:36px;align-items:end}
+.casa h2{font-size:clamp(58px,11.5vw,190px)}.casa p{margin-bottom:18px}.casa .b{background:var(--p);color:#fff}.casa .b:hover{background:#fff;color:var(--p)}
+.casa strong{display:block}
+footer{padding:28px var(--g);font-size:15px;color:#a8a39b}footer p{max-width:88ch}
+.barra{position:fixed;z-index:9;inset:auto 0 0;background:#fff;color:var(--p);display:flex;align-items:stretch;justify-content:space-between;min-height:76px}
+.barra p{padding:10px var(--g);align-self:center;line-height:1.25}.barra strong{display:block}.barra .b{padding:0 clamp(20px,4vw,60px);font-size:18px}.barra .b:hover{background:var(--p);color:#fff}
+dialog{margin:auto;border:0;background:#fff;color:var(--p);padding:28px;width:min(480px,calc(100vw - 32px))}dialog::backdrop{background:rgba(0,0,0,.75)}dialog h2{font-size:34px;margin-bottom:12px}dialog blockquote{margin:16px 0;padding:16px;background:#dcf3cf}
+@media(max-width:800px){body{font-size:17px}nav a:not(.m){display:none}
+ .topo{grid-template-columns:minmax(0,1fr);height:auto}.raspa{height:62vh;height:62svh;min-height:400px}.raspa h1{font-size:min(21.5vw,15vh);padding-top:44px}.topo figure{height:112vw}.topo img{object-position:60% 60%}
+ #maq{width:66px}.dica{bottom:12px;font-size:15px}
+ .linha{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}.linha>span:nth-child(2){grid-row:2;grid-column:1/-1}
+ .casa{grid-template-columns:minmax(0,1fr)}.gal header div{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+<nav aria-label="Principal"><a class="m" href="#topo">DSouto</a><a href="#servicos">Serviços</a><a href="#cortes">Cortes</a><a href="#onde">Onde fica</a></nav>
+<div class="topo" id="topo"><div class="raspa" id="raspa"><h1><span>Estilo</span><span>não se</span><span>improvisa.</span></h1><canvas id="pelo" aria-hidden="true"></canvas>
+<svg id="maq" viewBox="0 0 96 210" aria-hidden="true"><path d="M8 22h80l-6 26H14z" fill="#d9dadb"/><path d="M8 22V8h6v10h6V8h6v10h6V8h6v10h6V8h6v10h6V8h6v10h6V8h6v10h6V8h6v14z" fill="#f5f5f5"/><path d="M14 48h68l8 34-8 92q-3 30-34 30t-34-30L6 82z" fill="#1b1a19"/><path d="M14 48h68l3 12H11z" fill="#8f9194"/><rect x="41" y="92" width="14" height="40" rx="7" fill="#ff5c1c"/><path d="M20 82l6 88" stroke="#4a4845" stroke-width="4" stroke-linecap="round"/></svg>
+<p class="dica" id="dica">Passe a máquina</p></div>
+<figure><img src="../../m/930d8c9b449985.webp" alt="Barbeiro de luvas pretas faz o degradê de um cliente com a máquina"></figure></div>
+<main>
+<section class="serv" id="servicos"><h2>O que vai ser?</h2>
+<button class="linha" data-s="Corte"><span class="an">Corte</span><span>Degradê, tesoura ou máquina, do jeito que você usa.</span><i>Escolher</i></button>
+<button class="linha" data-s="Barba"><span class="an">Barba</span><span>Contorno na navalha e volume no lugar.</span><i>Escolher</i></button>
+<button class="linha" data-s="Corte + barba"><span class="an">Corte + barba</span><span>Senta uma vez e sai pronto.</span><i>Escolher</i></button></section>
+<section class="gal" id="cortes"><header><h2>Aponta o corte</h2><div><button id="ant" aria-label="Cortes anteriores">←</button><button id="prox" aria-label="Próximos cortes">→</button></div></header><div class="trilho" id="trilho" tabindex="0" aria-label="Galeria de cortes"></div></section>
+<section class="casa" id="onde"><h2>Cola no Gama</h2><div><p><strong>Endereço</strong>Quadra 1, nº 25, Setor Central, Gama, DF</p><p><strong>WhatsApp</strong>A confirmar</p><p><strong>Horários</strong>A confirmar com a barbearia</p><a class="b" href="https://www.google.com/maps/search/?api=1&query=Barbearia+DSouto+Setor+Central+Gama+DF" target="_blank" rel="noopener">Ver no mapa</a></div></section>
+</main>
+<footer><p>Protótipo de demonstração, ainda não aprovado pela barbearia. Endereço e telefone vieram de um cadastro público e precisam ser confirmados. As pessoas das imagens foram criadas por inteligência artificial e são ilustrativas.</p></footer>
+<div class="barra"><p aria-live="polite"><strong id="bs">Escolha o serviço</strong><span id="be">e aponte um corte</span></p><button class="b" data-marcar>Marcar horário</button></div>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Mensagem pronta</h2><p>No site publicado, este botão abre o WhatsApp da barbearia com o texto abaixo. Nesta demonstração, nada foi enviado.</p><blockquote id="msg"></blockquote><button class="b" id="fechar">Voltar</button></dialog>
+
+<script>
+const CORTES=[['Degradê baixo','../../m/1894bd014e024e.webp'],['Cachos com degradê','../../m/daa18cf2a01b16.webp'],['Para trás com barba','../../m/cdd0659e4d826a.webp'],['Volume natural','../../m/af292b5e0b10ab.webp']];
+/* pedido pelo WhatsApp, comum às versões */
+const DEMO=true, TEL='';           // DEMO=false: o botão passa a abrir o WhatsApp de verdade
+const pedido={servico:'',estilo:''};
+function mensagem(){return 'Olá, DSouto! Quero marcar '+(pedido.servico||'um horário').toLowerCase()+(pedido.estilo?' ('+pedido.estilo.toLowerCase()+')':'')+'. Quais horários vocês têm?'}
+function marcar(){const t=mensagem();if(!DEMO){location.href='https://wa.me/'+TEL+'?text='+encodeURIComponent(t);return}
+ document.getElementById('msg').textContent=t;document.getElementById('dlg').showModal()}
+document.querySelectorAll('[data-marcar]').forEach(b=>b.onclick=marcar);
+document.getElementById('fechar').onclick=()=>document.getElementById('dlg').close();
+
+</script>
+<script>
+{const $=i=>document.getElementById(i),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const barra=()=>{$('bs').textContent=pedido.servico||'Escolha o serviço';$('be').textContent=pedido.estilo||'e aponte um corte'};
+document.querySelectorAll('.linha').forEach(b=>b.onclick=()=>{pedido.servico=pedido.servico===b.dataset.s?'':b.dataset.s;document.querySelectorAll('.linha').forEach(x=>{const on=x.dataset.s===pedido.servico;x.setAttribute('aria-pressed',on);x.lastElementChild.textContent=on?'Escolhido':'Escolher'});barra()});
+CORTES.forEach(([n,s])=>{const b=document.createElement('button');b.innerHTML='<span class="f"><img loading="lazy" alt=""></span><span class="an"></span><small>Quero esse</small>';b.querySelector('img').src=s;b.querySelector('.an').textContent=n;
+ b.onclick=()=>{pedido.estilo=pedido.estilo===n?'':n;[...$('trilho').children].forEach((x,i)=>{const on=CORTES[i][0]===pedido.estilo;x.setAttribute('aria-pressed',on);x.lastElementChild.textContent=on?'Esse mesmo':'Quero esse'});barra()};$('trilho').append(b)});
+const anda=d=>$('trilho').scrollBy({left:d*$('trilho').firstElementChild.offsetWidth,behavior:calmo?'auto':'smooth'});$('ant').onclick=()=>anda(-1);$('prox').onclick=()=>anda(1);
+/* o cabelo que cobre o título, e a máquina que raspa */
+const cv=$('pelo'),cx=cv.getContext('2d'),box=$('raspa'),mq=$('maq');let W,H,R,solto=false,ult=null,vez=0;
+function cresce(){const r=Math.min(devicePixelRatio||1,2);W=box.clientWidth;H=box.clientHeight;R=mq.clientWidth/2;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);
+ cx.globalCompositeOperation='source-over';cx.fillStyle='#14100d';cx.fillRect(0,0,W,H);cx.lineCap='round';
+ const n=Math.min(26000,W*H/22);for(let i=0;i<n;i++){const x=Math.random()*(W+20)-10,y=i/n*(H+30)-15,a=1.25+Math.sin(x*.006+y*.004)*.55+(Math.random()-.5)*.5,l=13+Math.random()*17;
+  const c=Math.random();cx.strokeStyle=c>.94?'#8a6a4e':c>.7?'#4a372a':c>.35?'#2a1f18':'#0b0807';cx.lineWidth=.7+Math.random()*1.1;cx.beginPath();cx.moveTo(x,y);cx.quadraticCurveTo(x+Math.cos(a)*l*.5+3,y+Math.sin(a)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l);cx.stroke()}}
+function corta(x,y){cx.globalCompositeOperation='destination-out';cx.fillStyle='#000';cx.fillRect(x-R*.92,y-6,R*1.84,13);
+ for(let i=0;i<26;i++){const s=Math.random()<.5?-1:1,q=Math.pow(Math.random(),2)*R*.55;cx.fillRect(x+s*(R*.88+q),y-8+Math.random()*16,1.6,5+Math.random()*7)}
+ mq.style.transform='translate('+(x-R)+'px,'+(y-R*.25)+'px)'}
+function risca(x,y){if(ult){const d=Math.hypot(x-ult[0],y-ult[1]),n=Math.max(1,Math.ceil(d/6));for(let i=1;i<=n;i++)corta(ult[0]+(x-ult[0])*i/n,ult[1]+(y-ult[1])*i/n)}else corta(x,y);ult=[x,y]}
+/* abre sozinha: faixas de baixo para cima até o título ficar inteiro à vista */
+function abre(){const eu=++vez;solto=false;ult=null;cresce();const t=[...document.querySelectorAll('.raspa h1 span')],b=box.getBoundingClientRect(),h=document.querySelector('.raspa h1');
+ const rg=document.createRange();let fim=0,a=1e9,z=0;t.forEach(s=>{rg.selectNodeContents(s);const q=rg.getBoundingClientRect();fim=Math.max(fim,q.right-b.left);a=Math.min(a,q.top-b.top);z=Math.max(z,q.bottom-b.top)});
+ const ini=t[0].getBoundingClientRect().left-b.left,x0=ini+R*.6,passo=R*1.7,n=Math.ceil((fim-ini-R*.2)/passo)+0;const pts=[];
+ for(let i=0;i<n;i++){const x=Math.min(x0+i*passo,fim-R*.5),s=(i%3)*R*.28;pts.push([x,z+R*.5+s],[x,Math.max(0,a-R*.35-s)])}
+ const total=calmo?0:Math.min(2600,n*330),t0=performance.now();
+ const fim2=()=>{ult=null;solto=true;mq.style.transform='translate('+(W-R*2.5)+'px,'+(innerWidth>800?R*1.7:R*.1)+'px) rotate(-9deg)';mq.style.transition=calmo?'none':'transform .8s cubic-bezier(.22,1,.36,1)'};
+ mq.style.transition='none';let feito=0;
+ (function q(ag){if(eu!==vez)return;const p=total?Math.min(1,(ag-t0)/total):1,ate=p*n;
+  while(feito<n&&feito<ate){const f=Math.min(1,ate-feito),A=pts[feito*2],B=pts[feito*2+1];if(!ult||q.i!==feito){ult=null;q.i=feito;risca(A[0],A[1])}risca(A[0],A[1]+(B[1]-A[1])*f);if(f<1)break;feito++}
+  if(p<1)requestAnimationFrame(q);else fim2()})(performance.now())}
+box.addEventListener('pointermove',e=>{if(!solto)return;const b=box.getBoundingClientRect();mq.style.transition='none';risca(e.clientX-b.left,e.clientY-b.top)});
+box.addEventListener('pointerleave',()=>ult=null);box.addEventListener('pointerdown',()=>ult=null);
+let lw=0;const vai=()=>{if(innerWidth!==lw){lw=innerWidth;abre()}};document.fonts.ready.then(vai);addEventListener('resize',vai)}
+</script></body></html>
