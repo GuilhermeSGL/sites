@@ -957,7 +957,7 @@ const e=document.createElement('script');e.textContent='((self)=>{'+codigo+'\n})
               </label>
               <button type="submit" class="pill pill-apricot">Ativar teste grátis</button>
             </form>
-            <p class="modal-note">Dados fictícios de demonstração — nenhum dado é enviado. Substitua pelas informações reais da sua academia.</p>
+            <p class="modal-note">Dados fictícios de demonstração — nenhum dado é enviado.</p>
           `);
           handleFormSubmit(document.getElementById('trialForm'), (fd) =>
             `Cadastro simulado para <strong>${esc(fd.get('name'))}</strong> no plano <strong>${esc(fd.get('plan'))}</strong>. E-mail informado (exemplo): ${esc(fd.get('email'))}.`

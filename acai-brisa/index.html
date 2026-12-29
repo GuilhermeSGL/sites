@@ -113,7 +113,7 @@ body:not(.direto):not(.cheia) #barra{gap:10px 18px;padding-block:16px 14px}body:
 </style></head><body>
 <main id="todos" hidden><i id="inicio"></i></main>
 <main id="um" hidden>
- <header id="barra"><button class="acao" id="voltar" type="button">Todos</button><h1 id="nome"></h1><div id="abas" role="group" aria-label="Projetos"></div><p id="frase"></p><div id="formato" role="group" aria-label="Formato da tela"></div><button class="acao" id="tela" type="button">Tela cheia</button><a class="acao" id="quero" href="https://wa.me/5561998608284?text=Ol%C3%A1%2C%20Guilherme%21%20Vi%20o%20site%20A%C3%A7a%C3%AD%20Brisa%20e%20quero%20conversar%20sobre%20um%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Quero um assim</a></header>
+ <header id="barra"><button class="acao" id="voltar" type="button">Voltar</button><h1 id="nome"></h1><div id="abas" role="group" aria-label="Projetos"></div><p id="frase"></p><div id="formato" role="group" aria-label="Formato da tela"></div><button class="acao" id="tela" type="button">Tela cheia</button><a class="acao" id="quero" href="https://wa.me/5561998608284?text=Ol%C3%A1%2C%20Guilherme%21%20Vi%20o%20site%20A%C3%A7a%C3%AD%20Brisa%20e%20quero%20conversar%20sobre%20um%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Quero um assim</a></header>
  <div id="palco"><div class="tela" id="pc"><iframe title="Site no computador"></iframe></div><div class="tela" id="cel"><iframe title="Site no celular"></iframe></div><p id="vire">Vire o aparelho de lado para ver maior.</p></div>
  <div id="cartoes"></div><a class="zap" id="quero2" href="https://wa.me/5561998608284?text=Ol%C3%A1%2C%20Guilherme%21%20Vi%20o%20site%20A%C3%A7a%C3%AD%20Brisa%20e%20quero%20conversar%20sobre%20um%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Quero um site assim</a>
 </main>
@@ -203,7 +203,7 @@ function rota(){
  const cor=neg||{fundo:'#fff',tinta:'#1b1b1b'};document.documentElement.style.setProperty('--fundo',cor.fundo);document.documentElement.style.setProperty('--tinta',cor.tinta);
  document.title=neg?neg.nome+' | Guilherme':"Açaí Brisa: site de demonstração";
  if(neg){
-  const dentro=corpo.contains('cheia');$('voltar').hidden=toque.matches?!!so&&!dentro:!!so||dentro;$('voltar').textContent=toque.matches&&dentro?'Voltar':'Todos';$('nome').textContent=neg.nome;$('frase').textContent=proj.frase;
+  const dentro=corpo.contains('cheia');$('voltar').hidden=toque.matches?!!so&&!dentro:!!so||dentro;$('nome').textContent=neg.nome;$('frase').textContent=proj.frase;
   $('abas').replaceChildren(...neg.projetos.map(p=>{const x=el('button',{type:'button',textContent:p.nome,onclick:()=>location.hash=neg.id+'/'+p.id});x.setAttribute('aria-pressed',p===proj);return x}));
   $('cartoes').replaceChildren(...neg.projetos.map(p=>el('a',{href:'#'+neg.id+'/'+p.id},el('img',{src:imagem(p.foto+'-celular.jpg'),alt:''}),el('h2',{textContent:neg.projetos.length>1?p.nome:neg.nome}),el('p',{textContent:p.frase}),el('b',{textContent:'Abrir o site'}))));
  }
