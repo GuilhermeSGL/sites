@@ -640,7 +640,7 @@ const e=document.createElement('script');e.textContent='((self)=>{'+codigo+'\n})
           show(
             wall,
             wIn * (1 - wOut) * 0.92,
-            `translate(${(fx(1040, wallW) - wOut * 420 + (1 - wIn) * 260).toFixed(2)}px, 175px) perspective(900px) rotateY(-10deg)`,
+            `translate(${(fx(1040, wallW * 1.14, 40) - wOut * 420 + (1 - wIn) * 260).toFixed(2)}px, 175px) perspective(900px) rotateY(-10deg)`,
             (1 - wIn) * 6 + wOut * 8
           );
 

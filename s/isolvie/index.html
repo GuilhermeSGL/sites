@@ -921,7 +921,9 @@
       }
     }
   </style>
-</head>
+<style>@media (max-aspect-ratio:1/1){.s1-word{font-size:calc(142 * var(--u))}.s1-word-is{left:calc(50% + 90 * var(--u))}.s1-word-ir{right:calc(50% + 76 * var(--u))}}
+#bag{position:fixed;inset:0 0 0 auto;margin:0;width:min(420px,100vw);height:100dvh;max-height:none;max-width:none;border:0;padding:28px;background:#f6ead9;color:#5e0b26;font:400 16px/1.4 "DM Sans",sans-serif;box-shadow:-20px 0 60px #5e0b2633}#bag[open]{display:flex;flex-direction:column;gap:22px;animation:bagIn .35s cubic-bezier(.22,1,.36,1)}#bag::backdrop{background:#2a051188}@keyframes bagIn{from{transform:translateX(40px);opacity:0}}
+#bag h2{font:400 34px/1 "Bodoni Moda",Georgia,serif;margin:0}#bag header,#bag .l,#bag .t{display:flex;justify-content:space-between;align-items:center;gap:14px}#bag .l{border-block:1px solid #5e0b2644;padding:18px 0}#bag .t{margin-top:auto;font-weight:600;font-size:19px}#bag b{font-weight:600}#bag button{min-width:44px;min-height:44px;border:1px solid #5e0b2666;border-radius:99px;background:none;color:inherit;font:inherit;cursor:pointer}#bag .go{background:#5e0b26;color:#f6ead9;min-height:54px}#bag .q{display:flex;align-items:center;gap:10px}#bag small{display:block;opacity:.8;font-size:14px}#bag [hidden]{display:none}#bag :focus-visible{outline:2px solid #5e0b26;outline-offset:3px}@media (prefers-reduced-motion:reduce){#bag[open]{animation:none}}</style><style>/* toque: área maior, mesmo visual */@media (pointer:coarse){.nav-link::before,.nav-cart::before{content:"";position:absolute;inset:-9px -5px;background:none;border:0;transform:none;opacity:1}}@media (pointer:coarse){.nav-link,.nav-cart{position:relative}}</style></head>
 <body>
   <div class="stage" id="stage">
     <div class="bg-day" aria-hidden="true"></div>
@@ -1069,7 +1071,8 @@
     </div>
   </div>
 
-  <script>
+  <dialog id="bag" aria-labelledby="bagT"><header><h2 id="bagT">Sacola</h2><button type="button" data-b="x" aria-label="Fechar sacola">&#10005;</button></header><p data-b="v">Sua sacola está vazia.</p><div class="l" data-b="l"><div><b>Íris, eau de parfum</b><small>R$ 296 cada</small></div><div class="q"><button type="button" data-b="-" aria-label="Diminuir quantidade">−</button><span data-b="n" aria-live="polite">1</span><button type="button" data-b="+" aria-label="Aumentar quantidade">+</button></div></div><div class="t" data-b="t"><span>Total</span><span data-b="s"></span></div><button type="button" class="go" data-b="g">Finalizar compra</button><small data-b="m" role="status">Loja de demonstração: nenhum pedido é enviado.</small></dialog>
+    <script>
     (() => {
       "use strict";
 
@@ -1174,6 +1177,26 @@
       let currentSection = 0;
       let uiSection = 0;
       let cartCount = 0;
+      /* sacola: abre, muda a quantidade e mostra o total */
+      const bag = document.getElementById("bag"), bq = (k) => bag.querySelector(`[data-b="${k}"]`);
+      const drawBag = () => {
+        cartCountEl.textContent = String(cartCount);
+        const vazia = cartCount === 0;
+        bq("v").hidden = !vazia; for (const k of ["l", "t", "g"]) bq(k).hidden = vazia;
+        bq("l").style.display = bq("t").style.display = vazia ? "none" : "";
+        bq("n").textContent = cartCount; bq("s").textContent = "R$ " + (296 * cartCount).toLocaleString("pt-BR");
+      };
+      document.getElementById("cart-btn").addEventListener("click", () => { drawBag(); bq("m").textContent = "Loja de demonstração: nenhum pedido é enviado."; bag.showModal(); });
+      bag.addEventListener("click", (e) => {
+        const k = e.target === bag ? (e.clientX < bag.getBoundingClientRect().left ? "x" : "") : e.target.dataset.b;
+        if (k === "x") bag.close();
+        if (k === "+") cartCount += 1;
+        if (k === "-") cartCount = Math.max(0, cartCount - 1);
+        if (k === "+" || k === "-") drawBag();
+        if (k === "g") bq("m").textContent = "Tudo certo por aqui. Em uma loja real, o pagamento abriria agora.";
+      });
+      for (const ev of ["wheel", "keydown", "pointerdown", "touchstart", "touchmove"]) bag.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+
       let addResetTimer = 0;
 
       // Layout unit state
