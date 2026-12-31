@@ -204,7 +204,7 @@ function rota(){
  document.title=neg?neg.nome+' | Guilherme':"Max Burguer: proposta de site, não oficial";
  if(neg){
   const dentro=corpo.contains('cheia');$('voltar').hidden=toque.matches?!!so&&!dentro:!!so||dentro;$('voltar').textContent=toque.matches?'Voltar':'Ver todos';$('nome').textContent=neg.nome;$('frase').textContent=proj.frase;
-  $('abas').replaceChildren(...neg.projetos.map(p=>{const x=el('button',{type:'button',textContent:p.nome,onclick:()=>location.hash=neg.id+'/'+p.id});x.setAttribute('aria-pressed',p===proj);return x}));
+  $('abas').replaceChildren(...neg.projetos.map(p=>{const x=el('button',{type:'button',textContent:neg.id==='equilibry'&&toque.matches?p.nome.split(' ')[0]:p.nome,onclick:()=>location.hash=neg.id+'/'+p.id});x.setAttribute('aria-pressed',p===proj);return x}));
   $('cartoes').replaceChildren(...neg.projetos.map(p=>el('a',{href:'#'+neg.id+'/'+p.id},el('img',{src:imagem(p.foto+'-celular.jpg'),alt:''}),el('h2',{textContent:neg.projetos.length>1?p.nome:neg.nome}),el('p',{textContent:p.frase}),el('b',{textContent:'Abrir o site'}))));
  }
  formatos();carrega();mede();if(neg||toque.matches)scrollTo(0,neg?0:altura);
