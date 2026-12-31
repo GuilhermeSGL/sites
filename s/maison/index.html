@@ -1049,18 +1049,23 @@
       justify-content: center;
       background: color-mix(in srgb, var(--bgDeep) 72%, transparent);
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.35s ease, visibility 0s 0.35s;
       padding: 20px;
     }
 
     .guide-backdrop.is-open {
+      visibility: visible;
+      transition: opacity 0.35s ease;
       opacity: 1;
       pointer-events: auto;
     }
 
     .guide-dialog {
       width: min(460px, 100%);
+      max-height: 100%;
+      overflow-y: auto;
       background: var(--bgA);
       color: var(--ink);
       border: 1px solid var(--line);
@@ -1152,7 +1157,7 @@
     }
 
     /* 11. Mobile & Portrait layout */
-    @media (max-width: 820px), (max-aspect-ratio: 1/1) {
+    @media (max-width: 820px), (max-aspect-ratio: 1/1), (max-height: 519px) {
       :root {
         --u: min(100vw / 430, 100svh / 860);
         --sw: calc(300 * var(--u));
@@ -1171,7 +1176,7 @@
         overflow-x: hidden;
         overflow-y: visible;
         display: grid;
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         row-gap: calc(14 * var(--u));
         padding: max(20px, calc(20 * var(--u))) max(16px, calc(20 * var(--u))) max(26px, calc(26 * var(--u)));
         align-content: start;
@@ -1332,8 +1337,9 @@
         width: 100%;
       }
       .thumb {
-        width: max(44px, calc(46 * var(--u)));
-        height: max(44px, calc(46 * var(--u)));
+        width: min(max(44px, calc(46 * var(--u))), calc((100% - 48 * var(--u)) / 7));
+        height: auto;
+        aspect-ratio: 1;
       }
       .thumb-new {
         top: calc(-8 * var(--u));
@@ -1439,6 +1445,11 @@
         height: max(20px, calc(20 * var(--u)));
         font-size: 11px;
       }
+    }
+
+    /* Celular deitado: mesma coluna do celular, com rolagem e tamanho legível */
+    @media (max-height: 519px) and (orientation: landscape) {
+      :root { --u: .95px; }
     }
 
     /* 12. Reduced Motion */
@@ -1838,7 +1849,7 @@
       const guideClose = document.getElementById('guideClose');
 
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const compactMQ = window.matchMedia('(max-width: 820px), (max-aspect-ratio: 1/1)');
+      const compactMQ = window.matchMedia('(max-width: 820px), (max-aspect-ratio: 1/1), (max-height: 519px)');
       const finePointerMQ = window.matchMedia('(pointer: fine)');
 
       const INITIAL_INDEX = 3; // #04 Ouro (Aura Divina)
@@ -2638,7 +2649,7 @@
         const recent = wHistory.slice(-4);
         const avg = recent.length ? recent.reduce((s, v) => s + v, 0) / recent.length : 0;
 
-        const isImpulse = wArmed && (wHistory.length === 0 || mag > avg * 1.35 + 2);
+        const isImpulse = wArmed && (wHistory.length === 0 || (mag > avg * 1.35 + 2 && mag > wPrevMag * 1.15));
         const isContinuous = wHistory.length >= 2 && mag >= avg * 0.98 && mag >= 8 && (now - lastStepTime) >= 1400;
 
         if (isImpulse) {
@@ -2725,11 +2736,13 @@
         killAutoplay();
         guideBackdrop.classList.add('is-open');
         guideBackdrop.setAttribute('aria-hidden', 'false');
+        stage.inert = true;
         guideClose.focus();
       }
       function closeGuide() {
         guideBackdrop.classList.remove('is-open');
         guideBackdrop.setAttribute('aria-hidden', 'true');
+        stage.inert = false;
         btnGuide.focus();
       }
       btnGuide.addEventListener('click', openGuide);
@@ -2827,7 +2840,7 @@
         const dur = reducedMotion ? 1 : 900;
 
         function step(now) {
-          const p = Math.min(1, (now - t0) / dur);
+          const p = Math.max(0, Math.min(1, (now - t0) / dur));
           const eased = 1 - Math.pow(1 - p, 3);
           const val = startVal + (SHIP_GOAL - startVal) * eased;
           const pct = Math.min(100, (val / SHIP_GOAL) * 100);
