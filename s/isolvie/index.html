@@ -1,0 +1,3009 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Isolvie, perfumaria</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235e0b26'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' text-anchor='middle' fill='%23f6ead9'%3EI%3C/text%3E%3C/svg%3E">
+<meta name="robots" content="noindex">
+  <meta name="description" content="Gire o frasco de vidro, veja as notas e troque o dia pela noite. Site de demonstração, sem venda real." />
+  <meta property="og:title" content="Isolvie, perfumaria" />
+  <meta property="og:description" content="Gire o frasco de vidro, veja as notas e troque o dia pela noite. Site de demonstração, sem venda real." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    @font-face{font-family:"Bodoni Moda";font-weight:400 600;font-display:block;src:url(bodoni.woff2) format("woff2")}
+    @font-face{font-family:"DM Sans";font-weight:400 600;font-display:block;src:url(dmsans.woff2) format("woff2")}
+    :root {
+      --ink: #5e0b26;
+      --ink-hover: #7d1235;
+      --cream: #f6ead9;
+      --page-bg: #f1e4db;
+      --hairline: rgba(94, 11, 38, 0.27);
+      --night: 0;
+      --fg: rgb(94, 11, 38);
+      --fg-inv: rgb(246, 234, 217);
+      --circle-hover: rgba(94, 11, 38, 0.09);
+      --u: min(calc(100vw / 1440), calc(100svh / 900));
+      --flower-url: url("flor.webp");
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      :root {
+        --u: min(calc(100vw / 390), calc(100svh / 800));
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      position: fixed;
+      inset: 0;
+      background-color: var(--page-bg);
+      color: var(--ink);
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+      touch-action: none;
+    }
+
+    .bodoni {
+      font-family: "Bodoni Moda", Georgia, serif;
+      font-optical-sizing: none;
+      font-variation-settings: "opsz" 11;
+    }
+
+    button, a {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :focus-visible {
+      outline: 1.5px solid var(--fg);
+      outline-offset: 5px;
+    }
+
+    /* Stacking layers */
+    .stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .bg-day {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(ellipse 62% 74% at 50% 46%, #f0e9dc 0%, #f0e6da 45%, #f0dad4 82%, #edcfce 100%);
+      pointer-events: none;
+    }
+
+    .bg-night {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(ellipse 52% 72% at 66% 50%, #5c1a40 0%, #451331 48%, #35102b 100%);
+      opacity: var(--night);
+      pointer-events: none;
+    }
+
+    .sections-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .section {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity, transform;
+    }
+
+    .section.is-active {
+      pointer-events: auto;
+    }
+
+    /* Bottle WebGL2 Canvas */
+    #bottle-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    /* Flower sprites */
+    .flower {
+      position: absolute;
+      background-image: var(--flower-url);
+      background-repeat: no-repeat;
+      background-size: 200% 200%;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .flower-iris-r { background-position: 0 0; }
+    .flower-iris-l { background-position: 100% 0; }
+    .flower-petal-curl { background-position: 0 100%; }
+    .flower-petal-flat { background-position: 100% 100%; }
+
+    /* Permanent chrome */
+    .chrome {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      color: var(--fg);
+      opacity: 0;
+    }
+
+    .chrome button,
+    .chrome a {
+      pointer-events: auto;
+    }
+
+    .nav {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: max(52px, calc(96 * var(--u)));
+      padding: 0 max(18px, calc(52 * var(--u)));
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      font-size: max(12px, calc(17.5 * var(--u)));
+      font-weight: 560;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: calc(40 * var(--u));
+      justify-self: start;
+    }
+
+    .nav-brand {
+      font-size: max(30px, calc(56 * var(--u)));
+      font-weight: 430;
+      letter-spacing: -0.055em;
+      line-height: 1;
+      white-space: nowrap;
+      justify-self: center;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: calc(40 * var(--u));
+      justify-self: end;
+    }
+
+    .nav-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      padding: 8px 0;
+      line-height: 1;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 4px;
+      height: 1.5px;
+      background-color: currentColor;
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.25s ease;
+    }
+
+    .nav-link:hover::after,
+    .nav-link.is-current::after {
+      transform: scaleX(1);
+    }
+
+    .nav-cart {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4em;
+      white-space: nowrap;
+      padding: 8px 0;
+      line-height: 1;
+    }
+
+    .nav-cart svg {
+      width: 1.25em;
+      height: 1.25em;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .cart-count {
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Bottom Controls */
+    .bottom-left {
+      position: absolute;
+      left: max(18px, calc(52 * var(--u)));
+      bottom: calc(40 * var(--u));
+      height: calc(64 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      gap: calc(16 * var(--u));
+      font-size: max(12px, calc(18.5 * var(--u)));
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .next-circle {
+      width: calc(62 * var(--u));
+      height: calc(62 * var(--u));
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: transparent;
+      transition: background-color 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .bottom-left:hover .next-circle {
+      background-color: var(--circle-hover);
+    }
+
+    .next-circle svg {
+      width: 34%;
+      height: 34%;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.4s cubic-bezier(0.4, 0.04, 0.32, 1);
+    }
+
+    .bottom-left.is-last .next-circle svg {
+      transform: rotate(180deg);
+    }
+
+    .bottom-right {
+      position: absolute;
+      right: max(18px, calc(52 * var(--u)));
+      bottom: calc(40 * var(--u));
+      height: calc(64 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      gap: calc(14 * var(--u));
+      font-size: max(12px, calc(18.5 * var(--u)));
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .turn-icon {
+      width: calc(27 * var(--u));
+      height: calc(27 * var(--u));
+      min-width: 18px;
+      min-height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.6s cubic-bezier(0.4, 0.04, 0.32, 1);
+      flex-shrink: 0;
+    }
+
+    .bottom-right:hover .turn-icon {
+      transform: rotate(120deg);
+    }
+
+    /* ==================== SECTION 1: THE BOTTLE ==================== */
+    .s1-word {
+      position: absolute;
+      top: calc(50% + 14 * var(--u));
+      font-size: calc(424 * var(--u));
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 0;
+      color: var(--ink);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .s1-word-ir {
+      right: calc(50% + 184 * var(--u));
+    }
+
+    .s1-word-is {
+      left: calc(50% + 222 * var(--u));
+    }
+
+    .s1-subtitle {
+      position: absolute;
+      right: calc(104 * var(--u));
+      top: calc(50% - 292 * var(--u));
+      font-size: calc(47 * var(--u));
+      font-weight: 430;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      color: var(--ink);
+      white-space: nowrap;
+      margin: 0;
+    }
+
+    .s1-cta {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(48 * var(--u));
+      width: calc(328 * var(--u));
+      height: max(38px, calc(64 * var(--u)));
+      border-radius: 9999px;
+      background-color: var(--ink);
+      color: var(--cream);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75em;
+      font-size: max(13px, calc(21 * var(--u)));
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      transition: background-color 0.22s ease;
+    }
+
+    .s1-cta:hover {
+      background-color: var(--ink-hover);
+    }
+
+    .s1-cta-label {
+      display: inline-block;
+      min-width: 4.9em;
+      text-align: center;
+    }
+
+    .s1-iris-left {
+      width: calc(540 * var(--u));
+      height: calc(540 * var(--u));
+      left: calc(-226 * var(--u));
+      bottom: calc(120 * var(--u));
+      transform: rotate(14deg);
+    }
+
+    .s1-iris-right {
+      width: calc(500 * var(--u));
+      height: calc(500 * var(--u));
+      right: calc(-232 * var(--u));
+      top: calc(70 * var(--u));
+      transform: rotate(-4deg);
+    }
+
+    .s1-petal-curl {
+      width: calc(200 * var(--u));
+      height: calc(200 * var(--u));
+      left: calc(50% - 456 * var(--u));
+      top: calc(50% - 370 * var(--u));
+    }
+
+    .s1-petal-flat {
+      width: calc(230 * var(--u));
+      height: calc(230 * var(--u));
+      left: calc(50% + 236 * var(--u));
+      top: calc(50% + 188 * var(--u));
+    }
+
+    /* ==================== SECTION 2: NOTES ==================== */
+    .s2-col {
+      position: absolute;
+      left: calc(50% - 598 * var(--u));
+      width: calc(528 * var(--u));
+      top: calc(50% - 4 * var(--u));
+      transform: translateY(-50%);
+      color: var(--ink);
+    }
+
+    .s2-heading {
+      margin: 0;
+      font-size: calc(84 * var(--u));
+      font-weight: 430;
+      letter-spacing: -0.052em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .accordion {
+      margin-top: calc(38 * var(--u));
+      border-top: 1px solid var(--hairline);
+    }
+
+    .acc-item {
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .acc-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      padding: calc(20 * var(--u)) 0 calc(22 * var(--u));
+      font-size: calc(42 * var(--u));
+      font-weight: 430;
+      letter-spacing: -0.045em;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+
+    .acc-title {
+      display: inline-block;
+      transition: transform 0.25s ease;
+    }
+
+    .acc-trigger:hover .acc-title {
+      transform: translateX(calc(8 * var(--u)));
+    }
+
+    .acc-plus {
+      position: relative;
+      width: calc(18 * var(--u));
+      height: calc(18 * var(--u));
+      min-width: 12px;
+      min-height: 12px;
+      flex-shrink: 0;
+    }
+
+    .acc-plus::before,
+    .acc-plus::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      background-color: var(--ink);
+      transform: translate(-50%, -50%);
+      transition: transform 0.12s ease-out, opacity 0.12s ease-out;
+    }
+
+    .acc-plus::before {
+      width: 100%;
+      height: 1.5px;
+    }
+
+    .acc-plus::after {
+      width: 1.5px;
+      height: 100%;
+    }
+
+    .acc-item.is-open .acc-plus::after {
+      transform: translate(-50%, -50%) rotate(90deg) scaleY(0);
+      opacity: 0;
+    }
+
+    .acc-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.14s ease-out;
+    }
+
+    .acc-item.is-open .acc-panel {
+      grid-template-rows: 1fr;
+    }
+
+    .acc-panel-inner {
+      overflow: hidden;
+    }
+
+    .acc-body {
+      margin: 0;
+      padding-bottom: calc(22 * var(--u));
+      font-size: max(12px, calc(20 * var(--u)));
+      line-height: 1.35;
+      color: var(--ink);
+      opacity: 0;
+      transition: opacity 0.1s ease-out;
+    }
+
+    .acc-item.is-open .acc-body {
+      opacity: 1;
+    }
+
+    /* ==================== SECTION 3: WEARING ==================== */
+    .s3-col {
+      position: absolute;
+      left: calc(50% - 598 * var(--u));
+      top: calc(50% - 128 * var(--u));
+      color: var(--ink);
+    }
+
+    .s3-heading {
+      margin: 0;
+      font-size: calc(122 * var(--u));
+      font-weight: 430;
+      letter-spacing: -0.052em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .s3-copy {
+      margin: calc(34 * var(--u)) 0 0;
+      font-size: max(13px, calc(28 * var(--u)));
+      line-height: 1.48;
+      letter-spacing: -0.01em;
+    }
+
+    .s3-iris-right {
+      width: calc(560 * var(--u));
+      height: calc(560 * var(--u));
+      right: calc(-216 * var(--u));
+      top: calc(50% - 368 * var(--u));
+      transform: rotate(-4deg);
+    }
+
+    /* ==================== SECTION 4: DAWN & DARK ==================== */
+    .s4-disc {
+      position: absolute;
+      left: calc(50% + 294 * var(--u));
+      top: calc(50% + 14 * var(--u));
+      width: calc(656 * var(--u));
+      height: calc(656 * var(--u));
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(180deg, #f7e9cf 0%, #f3dfc6 45%, #ecc2b8 100%);
+      pointer-events: none;
+    }
+
+    .s4-disc::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      box-shadow:
+        0 0 calc(34 * var(--u)) rgba(246, 190, 190, 0.62),
+        0 0 calc(120 * var(--u)) rgba(206, 92, 128, 0.55);
+      opacity: var(--night);
+      pointer-events: none;
+    }
+
+    .s4-petal-flat {
+      width: calc(230 * var(--u));
+      height: calc(230 * var(--u));
+      left: calc(50% + 530 * var(--u));
+      top: calc(50% - 322 * var(--u));
+    }
+
+    .s4-col {
+      position: absolute;
+      left: calc(50% - 598 * var(--u));
+      top: calc(50% - 158 * var(--u));
+      width: calc(500 * var(--u));
+      color: var(--fg);
+    }
+
+    .s4-heading {
+      margin: 0;
+      font-size: calc(92 * var(--u));
+      font-weight: 430;
+      letter-spacing: -0.052em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .time-switch {
+      margin-top: calc(34 * var(--u));
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: calc(196 * var(--u)) calc(196 * var(--u));
+      height: max(36px, calc(74 * var(--u)));
+      padding: 3px;
+      border-radius: 9999px;
+      border: 1px solid var(--fg);
+      align-items: stretch;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc(196 * var(--u) - 0px);
+      border-radius: 9999px;
+      background-color: var(--fg);
+      transform: translateX(0);
+      transition: transform 0.31s cubic-bezier(0.45, 0.05, 0.25, 1);
+      pointer-events: none;
+    }
+
+    .time-switch.is-tonight .switch-thumb {
+      transform: translateX(100%);
+    }
+
+    .switch-btn {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: max(12px, calc(25 * var(--u)));
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      border-radius: 9999px;
+      color: var(--fg);
+      transition: color 0.31s cubic-bezier(0.45, 0.05, 0.25, 1);
+    }
+
+    .time-switch:not(.is-tonight) .switch-btn-day,
+    .time-switch.is-tonight .switch-btn-night {
+      color: var(--fg-inv);
+    }
+
+    .s4-lines {
+      margin-top: calc(34 * var(--u));
+      display: grid;
+      font-size: max(13px, calc(28 * var(--u)));
+      line-height: 1.48;
+      letter-spacing: -0.01em;
+    }
+
+    .s4-line {
+      grid-area: 1 / 1;
+      margin: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .s4-line-day { opacity: 1; }
+    .s4-line-night { opacity: 0; }
+
+    .s4-lines.is-tonight .s4-line-day { opacity: 0; }
+    .s4-lines.is-tonight .s4-line-night { opacity: 1; }
+
+    /* ==================== UPRIGHT SCREENS (width <= height) ==================== */
+    @media (max-aspect-ratio: 1/1) {
+      .nav {
+        height: max(52px, calc(58 * var(--u)));
+        padding: 0 max(16px, calc(18 * var(--u)));
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: calc(12 * var(--u));
+        font-size: max(11px, calc(12 * var(--u)));
+      }
+
+      .nav-brand {
+        order: -1;
+        font-size: max(22px, calc(26 * var(--u)));
+        margin-right: auto;
+      }
+
+      .nav-left {
+        order: 0;
+        gap: calc(12 * var(--u));
+      }
+
+      .nav-right {
+        order: 1;
+        gap: calc(12 * var(--u));
+      }
+
+      .nav-link-bottle {
+        display: none;
+      }
+
+      .nav-link::after {
+        bottom: 5px;
+      }
+
+      .bottom-left {
+        left: calc(18 * var(--u));
+        bottom: calc(22 * var(--u));
+        height: calc(44 * var(--u));
+        gap: calc(10 * var(--u));
+        font-size: max(11px, calc(12.5 * var(--u)));
+      }
+
+      .next-circle {
+        width: calc(42 * var(--u));
+        height: calc(42 * var(--u));
+        min-width: 34px;
+        min-height: 34px;
+      }
+
+      .bottom-right {
+        right: calc(18 * var(--u));
+        bottom: calc(22 * var(--u));
+        height: calc(44 * var(--u));
+        gap: calc(8 * var(--u));
+        font-size: max(11px, calc(12.5 * var(--u)));
+      }
+
+      .turn-icon {
+        width: calc(20 * var(--u));
+        height: calc(20 * var(--u));
+        min-width: 16px;
+        min-height: 16px;
+      }
+
+      /* Section 1 upright */
+      .s1-word {
+        top: calc(50% + 4 * var(--u));
+        font-size: calc(150 * var(--u));
+      }
+
+      .s1-word-ir {
+        right: calc(50% + 77 * var(--u));
+      }
+
+      .s1-word-is {
+        left: calc(50% + 93 * var(--u));
+      }
+
+      .s1-subtitle {
+        right: auto;
+        left: calc(20 * var(--u));
+        top: calc(50% - 292 * var(--u));
+        font-size: calc(31 * var(--u));
+      }
+
+      .s1-cta {
+        width: calc(232 * var(--u));
+        height: max(38px, calc(50 * var(--u)));
+        bottom: calc(104 * var(--u));
+        font-size: max(13px, calc(16 * var(--u)));
+      }
+
+      .s1-iris-left {
+        width: calc(262 * var(--u));
+        height: calc(262 * var(--u));
+        left: calc(-116 * var(--u));
+        bottom: calc(158 * var(--u));
+        transform: rotate(14deg);
+      }
+
+      .s1-iris-right {
+        width: calc(262 * var(--u));
+        height: calc(262 * var(--u));
+        right: calc(-118 * var(--u));
+        top: calc(50% - 330 * var(--u));
+        transform: rotate(-4deg);
+      }
+
+      .s1-petal-curl {
+        width: calc(94 * var(--u));
+        height: calc(94 * var(--u));
+        left: calc(50% - 146 * var(--u));
+        top: calc(50% - 226 * var(--u));
+      }
+
+      .s1-petal-flat {
+        width: calc(112 * var(--u));
+        height: calc(112 * var(--u));
+        left: calc(50% + 62 * var(--u));
+        top: calc(50% + 158 * var(--u));
+      }
+
+      /* Section 2 upright */
+      .s2-col {
+        left: max(24px, calc(50% - 171 * var(--u)));
+        width: min(calc(100vw - 48px), calc(342 * var(--u)));
+        top: calc(50% - 326 * var(--u));
+        transform: none;
+      }
+
+      .s2-heading {
+        font-size: calc(47 * var(--u));
+      }
+
+      .accordion {
+        margin-top: calc(16 * var(--u));
+      }
+
+      .acc-trigger {
+        padding: calc(10 * var(--u)) 0 calc(11 * var(--u));
+        font-size: calc(24 * var(--u));
+      }
+
+      .acc-plus {
+        width: calc(14 * var(--u));
+        height: calc(14 * var(--u));
+      }
+
+      .acc-body {
+        padding-bottom: calc(12 * var(--u));
+        font-size: max(11px, calc(14 * var(--u)));
+      }
+
+      /* Section 3 upright */
+      .s3-col {
+        left: max(24px, calc(50% - 171 * var(--u)));
+        top: calc(50% + 156 * var(--u));
+      }
+
+      .s3-heading {
+        font-size: calc(52 * var(--u));
+      }
+
+      .s3-copy {
+        margin-top: calc(14 * var(--u));
+        font-size: max(13px, calc(17 * var(--u)));
+      }
+
+      .s3-iris-right {
+        width: calc(250 * var(--u));
+        height: calc(250 * var(--u));
+        right: calc(-128 * var(--u));
+        top: calc(50% - 300 * var(--u));
+      }
+
+      /* Section 4 upright */
+      .s4-disc {
+        left: 50%;
+        top: calc(50% - 128 * var(--u));
+        width: calc(330 * var(--u));
+        height: calc(330 * var(--u));
+      }
+
+      .s4-petal-flat {
+        width: calc(110 * var(--u));
+        height: calc(110 * var(--u));
+        left: calc(50% + 96 * var(--u));
+        top: calc(50% - 318 * var(--u));
+      }
+
+      .s4-col {
+        left: max(24px, calc(50% - 171 * var(--u)));
+        width: min(calc(100vw - 48px), calc(342 * var(--u)));
+        top: calc(50% + 76 * var(--u));
+      }
+
+      .s4-heading {
+        font-size: calc(52 * var(--u));
+      }
+
+      .time-switch {
+        margin-top: calc(18 * var(--u));
+        grid-template-columns: calc(112 * var(--u)) calc(112 * var(--u));
+        height: max(36px, calc(46 * var(--u)));
+      }
+
+      .switch-thumb {
+        width: calc(112 * var(--u));
+      }
+
+      .switch-btn {
+        font-size: max(12px, calc(15 * var(--u)));
+      }
+
+      .s4-lines {
+        margin-top: calc(18 * var(--u));
+        font-size: max(13px, calc(17 * var(--u)));
+      }
+    }
+
+    @media (max-width: 359px) and (max-aspect-ratio: 1/1) {
+      .cart-word {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="bg-day" aria-hidden="true"></div>
+    <div class="bg-night" aria-hidden="true"></div>
+
+    <div class="sections-layer" id="sections-layer">
+      <!-- Section 1: The bottle -->
+      <section class="section is-active" id="section-0" aria-label="Frasco">
+        <div class="flower flower-iris-r s1-iris-left" aria-hidden="true"></div>
+        <div class="flower flower-iris-l s1-iris-right" aria-hidden="true"></div>
+        <div class="flower flower-petal-curl s1-petal-curl" aria-hidden="true"></div>
+        <div class="flower flower-petal-flat s1-petal-flat" aria-hidden="true"></div>
+        <div class="s1-word s1-word-ir bodoni" aria-hidden="true">Ír</div>
+        <div class="s1-word s1-word-is bodoni" aria-hidden="true">is</div>
+        <h1 class="s1-subtitle bodoni">Íris, eau de parfum</h1>
+        <button type="button" class="s1-cta" id="add-bottle-btn">
+          <span class="s1-cta-label" id="add-bottle-label">Pôr na sacola</span>
+          <span aria-hidden="true">—</span>
+          <span>R$ 296</span>
+        </button>
+      </section>
+
+      <!-- Section 2: Notes -->
+      <section class="section" id="section-1" aria-label="Notas">
+        <div class="s2-col">
+          <h2 class="s2-heading bodoni">Por trás da flor</h2>
+          <div class="accordion" id="notes-accordion">
+            <div class="acc-item is-open">
+              <button type="button" class="acc-trigger bodoni" aria-expanded="true">
+                <span class="acc-title">Raiz de íris</span>
+                <span class="acc-plus" aria-hidden="true"></span>
+              </button>
+              <div class="acc-panel">
+                <div class="acc-panel-inner">
+                  <p class="acc-body">Atalcada e fresca, curada por três anos antes do uso.</p>
+                </div>
+              </div>
+            </div>
+            <div class="acc-item">
+              <button type="button" class="acc-trigger bodoni" aria-expanded="false">
+                <span class="acc-title">Pimenta-rosa</span>
+                <span class="acc-plus" aria-hidden="true"></span>
+              </button>
+              <div class="acc-panel">
+                <div class="acc-panel-inner">
+                  <p class="acc-body">Uma faísca viva que abre o primeiro minuto.</p>
+                </div>
+              </div>
+            </div>
+            <div class="acc-item">
+              <button type="button" class="acc-trigger bodoni" aria-expanded="false">
+                <span class="acc-title">Folha de violeta</span>
+                <span class="acc-plus" aria-hidden="true"></span>
+              </button>
+              <div class="acc-panel">
+                <div class="acc-panel-inner">
+                  <p class="acc-body">Verde e úmida, como caules cortados de manhã cedo.</p>
+                </div>
+              </div>
+            </div>
+            <div class="acc-item">
+              <button type="button" class="acc-trigger bodoni" aria-expanded="false">
+                <span class="acc-title">Almíscar suave</span>
+                <span class="acc-plus" aria-hidden="true"></span>
+              </button>
+              <div class="acc-panel">
+                <div class="acc-panel-inner">
+                  <p class="acc-body">Quente e próximo, é o que fica no seu lenço.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Wearing -->
+      <section class="section" id="section-2" aria-label="Como usar">
+        <div class="flower flower-iris-l s3-iris-right" aria-hidden="true"></div>
+        <div class="s3-col">
+          <h2 class="s3-heading bodoni">O véu</h2>
+          <p class="s3-copy">Uma borrifada no ar,<br />depois passe devagar por ela.</p>
+        </div>
+      </section>
+
+      <!-- Section 4: Dawn and dark -->
+      <section class="section" id="section-3" aria-label="Dia e noite">
+        <div class="s4-disc" aria-hidden="true"></div>
+        <div class="flower flower-petal-flat s4-petal-flat" aria-hidden="true"></div>
+        <div class="s4-col">
+          <h2 class="s4-heading bodoni">Dia e noite</h2>
+          <div class="time-switch" id="time-switch" role="group" aria-label="Hora do dia">
+            <div class="switch-thumb" aria-hidden="true"></div>
+            <button type="button" class="switch-btn switch-btn-day" id="btn-day" aria-pressed="true">De dia</button>
+            <button type="button" class="switch-btn switch-btn-night" id="btn-night" aria-pressed="false">À noite</button>
+          </div>
+          <div class="s4-lines" id="s4-lines">
+            <p class="s4-line s4-line-day">Uma borrifada em cada pulso, leve para o dia inteiro.</p>
+            <p class="s4-line s4-line-night">Duas borrifadas no colo, antes de sair.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <canvas id="bottle-canvas" aria-hidden="true"></canvas>
+
+    <div class="chrome" id="chrome">
+      <header class="nav">
+        <nav class="nav-left" aria-label="Principal">
+          <button type="button" class="nav-link" data-nav="1">Notas</button>
+          <button type="button" class="nav-link" data-nav="2">Como usar</button>
+          <button type="button" class="nav-link nav-link-bottle" data-nav="0">Frasco</button>
+        </nav>
+        <button type="button" class="nav-brand bodoni" data-nav="0" aria-label="Isolvie, início">Isolvie</button>
+        <div class="nav-right">
+          <button type="button" class="nav-link" data-nav="3">Dia e noite</button>
+          <button type="button" class="nav-cart" id="cart-btn" aria-label="Sacola">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5.5 8h13l-1 12.2a1 1 0 0 1-1 .8H7.5a1 1 0 0 1-1-.8L5.5 8Z" />
+              <path d="M8.8 8V6.2a3.2 3.2 0 0 1 6.4 0V8" />
+            </svg>
+            <span><span class="cart-word">Sacola </span>(<span class="cart-count" id="cart-count">0</span>)</span>
+          </button>
+        </div>
+      </header>
+
+      <button type="button" class="bottom-left" id="next-btn">
+        <span class="next-circle" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 4.5v15" />
+            <path d="M6.5 14l5.5 5.5 5.5-5.5" />
+          </svg>
+        </span>
+        <span id="next-label">Notas</span>
+      </button>
+
+      <button type="button" class="bottom-right" id="turn-btn">
+        <svg class="turn-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4.5 12a7.5 7.5 0 0 1 12.7-5.4L19.5 9" />
+          <path d="M19.5 4.5V9H15" />
+          <path d="M19.5 12a7.5 7.5 0 0 1-12.7 5.4L4.5 15" />
+          <path d="M4.5 19.5V15H9" />
+        </svg>
+        <span>Girar o frasco</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const FLOWER_URL = "flor.webp";
+
+      const POSES_LANDSCAPE = [
+        { x: 0,   y: 18,  s: 184, roll:  0.13, yaw:  0.24, float: 1, capOpen: 0 },
+        { x: 296, y: 24,  s: 176, roll:  0.00, yaw:  0.00, float: 0, capOpen: 0 },
+        { x: 216, y: 104, s: 178, roll:  0.00, yaw:  0.00, float: 0, capOpen: 1 },
+        { x: 300, y: 24,  s: 164, roll: -0.13, yaw: -0.20, float: 1, capOpen: 0 }
+      ];
+
+      const POSES_UPRIGHT = [
+        { x: 4, y: 0,    s: 82,  roll:  0.13, yaw:  0.24, float: 1, capOpen: 0 },
+        { x: 0, y: 178,  s: 83,  roll:  0.00, yaw:  0.00, float: 0, capOpen: 0 },
+        { x: 8, y: -20,  s: 100, roll:  0.00, yaw:  0.00, float: 0, capOpen: 1 },
+        { x: 0, y: -126, s: 78,  roll: -0.13, yaw: -0.20, float: 1, capOpen: 0 }
+      ];
+
+      const NEXT_LABELS = ["Notas", "Como usar", "Dia e noite", "Frasco"];
+
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Exact cubic-bezier solver using Newton-Raphson with binary search fallback
+      function cubicBezier(p1x, p1y, p2x, p2y) {
+        const cx = 3.0 * p1x;
+        const bx = 3.0 * (p2x - p1x) - cx;
+        const ax = 1.0 - cx - bx;
+        const cy = 3.0 * p1y;
+        const by = 3.0 * (p2y - p1y) - cy;
+        const ay = 1.0 - cy - by;
+
+        function sampleX(t) { return ((ax * t + bx) * t + cx) * t; }
+        function sampleY(t) { return ((ay * t + by) * t + cy) * t; }
+        function sampleDX(t) { return (3.0 * ax * t + 2.0 * bx) * t + cx; }
+
+        return function(x) {
+          if (x <= 0) return 0;
+          if (x >= 1) return 1;
+          let t = x;
+          for (let i = 0; i < 6; i++) {
+            const err = sampleX(t) - x;
+            if (Math.abs(err) < 1e-6) return sampleY(t);
+            const dx = sampleDX(t);
+            if (Math.abs(dx) < 1e-6) break;
+            t -= err / dx;
+          }
+          let lo = 0, hi = 1;
+          t = x;
+          for (let i = 0; i < 16; i++) {
+            const val = sampleX(t);
+            if (Math.abs(val - x) < 1e-6) break;
+            if (val < x) lo = t; else hi = t;
+            t = 0.5 * (lo + hi);
+          }
+          return sampleY(t);
+        };
+      }
+
+      const easeMain = cubicBezier(0.4, 0.04, 0.32, 1.0);
+      const easeCap = cubicBezier(0.3, 0.1, 0.4, 1.0);
+
+      function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function smoothstep(a, b, x) {
+        const t = clamp((x - a) / (b - a), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+      function quadOut(t) {
+        const c = clamp(t, 0, 1);
+        return 1 - (1 - c) * (1 - c);
+      }
+      function wrapAngle(a) {
+        const twoPi = Math.PI * 2;
+        return ((a + Math.PI) % twoPi + twoPi) % twoPi - Math.PI;
+      }
+
+      // DOM elements
+      const rootStyle = document.documentElement.style;
+      const canvas = document.getElementById("bottle-canvas");
+      const chromeEl = document.getElementById("chrome");
+      const sections = [
+        document.getElementById("section-0"),
+        document.getElementById("section-1"),
+        document.getElementById("section-2"),
+        document.getElementById("section-3")
+      ];
+      const navLinks = Array.from(document.querySelectorAll("[data-nav]"));
+      const nextBtn = document.getElementById("next-btn");
+      const nextLabelEl = document.getElementById("next-label");
+      const turnBtn = document.getElementById("turn-btn");
+      const addBtn = document.getElementById("add-bottle-btn");
+      const addBtnLabel = document.getElementById("add-bottle-label");
+      const cartCountEl = document.getElementById("cart-count");
+      const timeSwitch = document.getElementById("time-switch");
+      const btnDay = document.getElementById("btn-day");
+      const btnNight = document.getElementById("btn-night");
+      const s4Lines = document.getElementById("s4-lines");
+      const accordionItems = Array.from(document.querySelectorAll("#notes-accordion .acc-item"));
+
+      // State
+      let currentSection = 0;
+      let uiSection = 0;
+      let cartCount = 0;
+      let addResetTimer = 0;
+
+      // Layout unit state
+      let vw = window.innerWidth;
+      let vh = window.innerHeight;
+      let isUpright = vw <= vh;
+      let unitPx = 1;
+
+      function updateViewportMetrics() {
+        vw = window.innerWidth;
+        vh = window.innerHeight;
+        isUpright = vw <= vh;
+        const svh = Math.min(vh, document.documentElement.clientHeight || vh);
+        unitPx = isUpright
+          ? Math.min(vw / 390, svh / 800)
+          : Math.min(vw / 1440, svh / 900);
+      }
+      updateViewportMetrics();
+
+      function getTargetPose(idx) {
+        return (isUpright ? POSES_UPRIGHT : POSES_LANDSCAPE)[idx];
+      }
+
+      // Dynamic bottle state
+      const initPose = getTargetPose(0);
+      const bottle = {
+        x: initPose.x,
+        y: initPose.y,
+        s: initPose.s,
+        roll: initPose.roll,
+        yaw: initPose.yaw,
+        float: initPose.float,
+        cap: 0,
+        spin: 0,         // extra yaw around Y
+        opacity: 0,
+        scaleMul: 1
+      };
+
+      // Night state
+      let nightVal = 0;
+      let nightTarget = 0;
+      let nightAnim = null; // { start, dur, from, to }
+      let autoNightTimer = 0;
+      let autoNightCancelled = false;
+
+      // Section transition state
+      let trans = null; // { start, dur, from, to, dir, fromPose, toPose, spinFrom, spinTo, capFrom, capTo, uiSwitched, leavingNight, nightStartVal }
+      let intro = null; // { start, active }
+      let selfTurn = null; // { start, dur, fromSpin, toSpin }
+
+      // Drag / inertia state
+      let dragging = false;
+      let dragPointerId = -1;
+      let dragLastX = 0;
+      let dragLastTime = 0;
+      let dragVel = 0; // rad per ms
+      let inertiaActive = false;
+      let inertiaLastTime = 0;
+      let userTurned = false;
+      let hoveringBottle = false;
+
+      // Touch swipe state
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchTracking = false;
+      let suppressNextClick = false;
+
+      // Wheel state
+      let lastWheelTime = -1e9;
+      let lastMoveTime = -1e9;
+      let wheelAvg = 0;
+      let wheelAvgCount = 0;
+      let wheelGestureLocked = false;
+
+      function applyNightVisuals(n) {
+        nightVal = clamp(n, 0, 1);
+        rootStyle.setProperty("--night", nightVal.toFixed(4));
+        const r = Math.round(lerp(94, 246, nightVal));
+        const g = Math.round(lerp(11, 234, nightVal));
+        const b = Math.round(lerp(38, 217, nightVal));
+        const ir = Math.round(lerp(246, 94, nightVal));
+        const ig = Math.round(lerp(234, 11, nightVal));
+        const ib = Math.round(lerp(217, 38, nightVal));
+        rootStyle.setProperty("--fg", `rgb(${r},${g},${b})`);
+        rootStyle.setProperty("--fg-inv", `rgb(${ir},${ig},${ib})`);
+        const hr = Math.round(lerp(94, 246, nightVal));
+        const hg = Math.round(lerp(11, 234, nightVal));
+        const hb = Math.round(lerp(38, 217, nightVal));
+        const ha = lerp(0.09, 0.16, nightVal).toFixed(3);
+        rootStyle.setProperty("--circle-hover", `rgba(${hr},${hg},${hb},${ha})`);
+      }
+
+      function setTimeOfDay(toNight, immediate) {
+        nightTarget = toNight ? 1 : 0;
+        timeSwitch.classList.toggle("is-tonight", toNight);
+        s4Lines.classList.toggle("is-tonight", toNight);
+        btnDay.setAttribute("aria-pressed", String(!toNight));
+        btnNight.setAttribute("aria-pressed", String(toNight));
+
+        if (immediate || reducedMotion) {
+          nightAnim = null;
+          applyNightVisuals(nightTarget);
+          requestRenderReset();
+        } else {
+          nightAnim = {
+            start: performance.now(),
+            dur: 310,
+            from: nightVal,
+            to: nightTarget
+          };
+          wakeLoop();
+        }
+      }
+
+      function cancelAutoNight() {
+        autoNightCancelled = true;
+        if (autoNightTimer) {
+          clearTimeout(autoNightTimer);
+          autoNightTimer = 0;
+        }
+      }
+
+      function scheduleAutoNight() {
+        if (autoNightTimer) clearTimeout(autoNightTimer);
+        autoNightCancelled = false;
+        autoNightTimer = setTimeout(() => {
+          autoNightTimer = 0;
+          if (!autoNightCancelled && currentSection === 3 && !trans) {
+            setTimeOfDay(true, false);
+          }
+        }, 900);
+      }
+
+      function updateNavAndNextUI(idx) {
+        uiSection = idx;
+        navLinks.forEach((el) => {
+          const target = Number(el.dataset.nav);
+          if (el.classList.contains("nav-link")) {
+            el.classList.toggle("is-current", idx !== 0 && target === idx);
+          }
+        });
+        nextLabelEl.textContent = NEXT_LABELS[idx];
+        nextBtn.classList.toggle("is-last", idx === 3);
+      }
+
+      function setSectionAria(activeIdx) {
+        sections.forEach((sec, i) => {
+          const isActive = i === activeIdx;
+          sec.classList.toggle("is-active", isActive);
+          sec.setAttribute("aria-hidden", String(!isActive));
+        });
+      }
+
+      // ==================== INTERACTIVE UI HANDLERS ====================
+      navLinks.forEach((el) => {
+        el.addEventListener("click", (e) => {
+          if (suppressNextClick) { e.preventDefault(); return; }
+          const target = Number(el.dataset.nav);
+          goToSection(target);
+        });
+      });
+
+      nextBtn.addEventListener("click", (e) => {
+        if (suppressNextClick) { e.preventDefault(); return; }
+        const target = currentSection === 3 ? 0 : currentSection + 1;
+        goToSection(target);
+      });
+
+      turnBtn.addEventListener("click", (e) => {
+        if (suppressNextClick) { e.preventDefault(); return; }
+        if (trans) return;
+        inertiaActive = false;
+        dragVel = 0;
+        if (reducedMotion) return;
+        selfTurn = {
+          start: performance.now(),
+          dur: 2200,
+          fromSpin: bottle.spin,
+          toSpin: bottle.spin + Math.PI * 2
+        };
+        userTurned = false;
+        wakeLoop();
+      });
+
+      addBtn.addEventListener("click", (e) => {
+        if (suppressNextClick) { e.preventDefault(); return; }
+        cartCount += 1;
+        cartCountEl.textContent = String(cartCount);
+        addBtnLabel.textContent = "Na sacola";
+        if (addResetTimer) clearTimeout(addResetTimer);
+        addResetTimer = setTimeout(() => {
+          addBtnLabel.textContent = "Pôr na sacola";
+          addResetTimer = 0;
+        }, 1400);
+      });
+
+      accordionItems.forEach((item) => {
+        const btn = item.querySelector(".acc-trigger");
+        btn.addEventListener("click", (e) => {
+          if (suppressNextClick) { e.preventDefault(); return; }
+          const wasOpen = item.classList.contains("is-open");
+          accordionItems.forEach((other) => {
+            other.classList.remove("is-open");
+            other.querySelector(".acc-trigger").setAttribute("aria-expanded", "false");
+          });
+          if (!wasOpen) {
+            item.classList.add("is-open");
+            btn.setAttribute("aria-expanded", "true");
+          }
+        });
+      });
+
+      btnDay.addEventListener("click", (e) => {
+        if (suppressNextClick) { e.preventDefault(); return; }
+        cancelAutoNight();
+        setTimeOfDay(false, false);
+      });
+
+      btnNight.addEventListener("click", (e) => {
+        if (suppressNextClick) { e.preventDefault(); return; }
+        cancelAutoNight();
+        setTimeOfDay(true, false);
+      });
+
+      // ==================== SECTION NAVIGATION ====================
+      function goToSection(targetIdx) {
+        if (targetIdx < 0 || targetIdx > 3 || targetIdx === currentSection) return;
+        if (intro && intro.active) {
+          intro.active = false;
+          bottle.opacity = 1;
+          bottle.scaleMul = 1;
+          chromeEl.style.opacity = "1";
+        }
+        const now = performance.now();
+        lastMoveTime = now;
+        wheelGestureLocked = true;
+        selfTurn = null;
+        inertiaActive = false;
+        dragVel = 0;
+
+        if (autoNightTimer) {
+          clearTimeout(autoNightTimer);
+          autoNightTimer = 0;
+        }
+
+        const fromIdx = currentSection;
+        const dir = targetIdx > fromIdx ? 1 : -1;
+        const fromPose = {
+          x: bottle.x, y: bottle.y, s: bottle.s,
+          roll: bottle.roll, yaw: bottle.yaw, float: bottle.float
+        };
+        const toPose = getTargetPose(targetIdx);
+
+        // Spin calculation: full 2π turn unless left turned by hand
+        let spinFrom = wrapAngle(bottle.spin);
+        bottle.spin = spinFrom;
+        let spinTo;
+        if (userTurned && Math.abs(spinFrom) > 0.08) {
+          // Turn only the rest of the way to the front in direction of travel
+          if (dir > 0) {
+            spinTo = spinFrom < 0 ? 0 : Math.PI * 2;
+          } else {
+            spinTo = spinFrom > 0 ? 0 : -Math.PI * 2;
+          }
+        } else {
+          spinTo = spinFrom + dir * Math.PI * 2;
+        }
+        userTurned = false;
+
+        // Arriving at section 4 always starts in daytime
+        if (targetIdx === 3) {
+          nightAnim = null;
+          nightTarget = 0;
+          timeSwitch.classList.remove("is-tonight");
+          s4Lines.classList.remove("is-tonight");
+          btnDay.setAttribute("aria-pressed", "true");
+          btnNight.setAttribute("aria-pressed", "false");
+          if (fromIdx !== 3 && nightVal > 0.001) {
+            applyNightVisuals(0);
+          }
+        }
+
+        const leavingNight = (fromIdx === 3 && nightVal > 0.001);
+
+        currentSection = targetIdx;
+
+        if (reducedMotion) {
+          trans = null;
+          bottle.x = toPose.x;
+          bottle.y = toPose.y;
+          bottle.s = toPose.s;
+          bottle.roll = toPose.roll;
+          bottle.yaw = toPose.yaw;
+          bottle.float = toPose.float;
+          bottle.cap = toPose.capOpen;
+          bottle.spin = 0;
+          bottle.opacity = 1;
+          bottle.scaleMul = 1;
+          sections.forEach((sec, i) => {
+            sec.style.opacity = i === targetIdx ? "1" : "0";
+            sec.style.transform = "translate3d(0, 0, 0)";
+          });
+          setSectionAria(targetIdx);
+          updateNavAndNextUI(targetIdx);
+          if (leavingNight) applyNightVisuals(0);
+          if (targetIdx === 3) {
+            applyNightVisuals(0);
+            scheduleAutoNight();
+          }
+          requestRenderReset();
+          return;
+        }
+
+        trans = {
+          start: now,
+          dur: 1500,
+          from: fromIdx,
+          to: targetIdx,
+          dir,
+          fromPose,
+          toPose,
+          spinFrom,
+          spinTo,
+          capFrom: bottle.cap,
+          capTo: toPose.capOpen,
+          uiSwitched: false,
+          leavingNight,
+          nightStartVal: nightVal
+        };
+
+        // Ensure incoming section starts hidden until 0.85s
+        sections[targetIdx].style.opacity = "0";
+        sections[targetIdx].style.transform = `translate3d(0, ${dir * 2.2}vh, 0)`;
+        setSectionAria(targetIdx);
+        wakeLoop();
+      }
+
+      // ==================== WHEEL / TRACKPAD ====================
+      window.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const now = performance.now();
+        let dy = e.deltaY;
+        if (e.deltaMode === 1) dy *= 32;
+        else if (e.deltaMode === 2) dy *= vh;
+
+        const absDy = Math.abs(dy);
+        if (absDy < 2) return;
+
+        const sinceLastMove = now - lastMoveTime;
+        const sinceLastWheel = now - lastWheelTime;
+        lastWheelTime = now;
+
+        // Ignore all wheel input for 1.65s after a move starts
+        if (sinceLastMove < 1650) {
+          wheelAvg = wheelAvgCount ? wheelAvg * 0.7 + absDy * 0.3 : absDy;
+          wheelAvgCount++;
+          return;
+        }
+
+        const pauseThreshold = sinceLastMove < 3200 ? 480 : 180;
+        const isPause = sinceLastWheel > pauseThreshold;
+        const isSurge = sinceLastMove >= 2200 && wheelAvgCount >= 3 && absDy > 30 && absDy > wheelAvg * 3.2;
+        const isFallback = sinceLastMove >= 4000;
+
+        wheelAvg = wheelAvgCount ? wheelAvg * 0.75 + absDy * 0.25 : absDy;
+        wheelAvgCount++;
+
+        if (isPause || isSurge || isFallback || !wheelGestureLocked) {
+          const dir = dy > 0 ? 1 : -1;
+          const target = currentSection + dir;
+          if (target >= 0 && target <= 3) {
+            goToSection(target);
+            wheelAvg = absDy;
+            wheelAvgCount = 1;
+          } else {
+            lastMoveTime = now;
+            wheelGestureLocked = true;
+          }
+        }
+      }, { passive: false });
+
+      // ==================== KEYBOARD ====================
+      window.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (e.key === "ArrowDown" || e.key === "PageDown") {
+          e.preventDefault();
+          goToSection(currentSection + 1);
+        } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+          e.preventDefault();
+          goToSection(currentSection - 1);
+        } else if (e.key === " " && tag !== "button" && tag !== "a") {
+          e.preventDefault();
+          goToSection(currentSection + 1);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          goToSection(0);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          goToSection(3);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          giveBottlePush(0.0048);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          giveBottlePush(-0.0048);
+        }
+      });
+
+      function giveBottlePush(v) {
+        if (trans) return;
+        selfTurn = null;
+        dragVel = clamp(dragVel + v, -0.012, 0.012);
+        inertiaActive = true;
+        inertiaLastTime = performance.now();
+        userTurned = true;
+        wakeLoop();
+      }
+
+      // ==================== BOTTLE HIT TEST & DRAG / TOUCH ====================
+      function getBottleHitRect() {
+        const sPx = bottle.s * unitPx * bottle.scaleMul;
+        const cx = vw * 0.5 + bottle.x * unitPx;
+        const cy = vh * 0.5 + bottle.y * unitPx;
+        // Local y spans roughly 0 to 2.78 (higher if cap lifted); target y is 1.40
+        const capExtra = bottle.cap * 1.15;
+        const halfW = sPx * 1.25;
+        const top = cy - sPx * (1.42 + capExtra);
+        const bottom = cy + sPx * 1.50;
+        return { left: cx - halfW, right: cx + halfW, top, bottom, sPx };
+      }
+
+      function isOverBottle(px, py) {
+        const r = getBottleHitRect();
+        return px >= r.left && px <= r.right && py >= r.top && py <= r.bottom;
+      }
+
+      function isInteractiveTarget(el) {
+        return !!(el && el.closest && el.closest("button, a, .acc-trigger, .time-switch"));
+      }
+
+      window.addEventListener("pointermove", (e) => {
+        if (dragging && e.pointerId === dragPointerId) {
+          const now = performance.now();
+          const dt = Math.max(1, now - dragLastTime);
+          const dx = e.clientX - dragLastX;
+          const sPx = Math.max(40, bottle.s * unitPx * bottle.scaleMul);
+          const dAngle = (dx / sPx) * 1.05;
+          bottle.spin += dAngle;
+          dragVel = clamp(dAngle / dt, -0.012, 0.012);
+          dragLastX = e.clientX;
+          dragLastTime = now;
+          userTurned = true;
+          requestRenderReset();
+          return;
+        }
+
+        if (e.pointerType === "mouse") {
+          const over = !isInteractiveTarget(e.target) && isOverBottle(e.clientX, e.clientY);
+          if (over !== hoveringBottle) {
+            hoveringBottle = over;
+            document.body.style.cursor = over ? "grab" : "";
+          }
+        }
+      });
+
+      window.addEventListener("pointerdown", (e) => {
+        suppressNextClick = false;
+        if (e.pointerType === "touch") {
+          touchTracking = true;
+          touchStartX = e.clientX;
+          touchStartY = e.clientY;
+        }
+
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        if (isInteractiveTarget(e.target)) return;
+        if (!isOverBottle(e.clientX, e.clientY)) return;
+        if (trans) return;
+
+        dragging = true;
+        dragPointerId = e.pointerId;
+        dragLastX = e.clientX;
+        dragLastTime = performance.now();
+        dragVel = 0;
+        inertiaActive = false;
+        selfTurn = null;
+        document.body.style.cursor = "grabbing";
+      });
+
+      window.addEventListener("pointerup", (e) => {
+        if (dragging && e.pointerId === dragPointerId) {
+          dragging = false;
+          dragPointerId = -1;
+          document.body.style.cursor = hoveringBottle ? "grab" : "";
+          if (Math.abs(dragVel) > 0.00015) {
+            inertiaActive = true;
+            inertiaLastTime = performance.now();
+            wakeLoop();
+          }
+        }
+        if (touchTracking) {
+          const dy = touchStartY - e.clientY;
+          const dx = Math.abs(e.clientX - touchStartX);
+          touchTracking = false;
+          if (Math.abs(dy) > 36 && Math.abs(dy) > dx * 0.8) {
+            suppressNextClick = true;
+            setTimeout(() => { suppressNextClick = false; }, 120);
+            goToSection(currentSection + (dy > 0 ? 1 : -1));
+          }
+        }
+      });
+
+      window.addEventListener("pointercancel", () => {
+        dragging = false;
+        dragPointerId = -1;
+        touchTracking = false;
+        document.body.style.cursor = "";
+      });
+
+      // ==================== OFF-SCREEN PRINT TEXTURE ====================
+      function createLabelTextureCanvas() {
+        const c = document.createElement("canvas");
+        c.width = 1024;
+        c.height = 512;
+        const ctx = c.getContext("2d");
+        ctx.clearRect(0, 0, c.width, c.height);
+
+        // Warm champagne gold print: rgb(230, 194, 158)
+        ctx.fillStyle = "rgb(230, 194, 158)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        // "Isolvie" in Bodoni Moda 500 (~0.9 bottle units wide)
+        ctx.font = '500 278px "Bodoni Moda", Georgia, serif';
+        if ("letterSpacing" in ctx) ctx.letterSpacing = "-0.04em";
+        ctx.fillText("Isolvie", 512, 224);
+
+        // "Iris" in small DM Sans under it
+        ctx.font = '500 72px "DM Sans", sans-serif';
+        if ("letterSpacing" in ctx) ctx.letterSpacing = "0.06em";
+        ctx.fillText("Iris", 512, 386);
+
+        return c;
+      }
+
+      // ==================== WEBGL2 RAY-TRACED BOTTLE ====================
+      const gl = canvas.getContext("webgl2", {
+        alpha: true,
+        antialias: false,
+        depth: false,
+        stencil: false,
+        premultipliedAlpha: true,
+        preserveDrawingBuffer: false
+      });
+
+      let webglReady = false;
+      let shaderCompiled = false;
+      let glState = null;
+
+      const FULLSCREEN_VERT = `#version 300 es
+        precision highp float;
+        const vec2 P[3] = vec2[3](
+          vec2(-1.0, -1.0),
+          vec2( 3.0, -1.0),
+          vec2(-1.0,  3.0)
+        );
+        out vec2 vUv;
+        void main() {
+          vec2 p = P[gl_VertexID];
+          vUv = p * 0.5 + 0.5;
+          gl_Position = vec4(p, 0.0, 1.0);
+        }
+      `;
+
+      const BOTTLE_FRAG = `#version 300 es
+        precision highp float;
+
+        in vec2 vUv;
+        out vec4 fragColor;
+
+        uniform vec2 uRes;
+        uniform vec2 uBottleCenter; // px from bottom-left
+        uniform float uBottleScale; // px per bottle unit at target plane
+        uniform float uRoll;
+        uniform float uYaw;
+        uniform float uCapLift;
+        uniform float uCapTilt;
+        uniform float uCapPitch;
+        uniform float uCapShift;
+        uniform float uNight;
+        uniform float uDiscFactor;  // 1 when in section 4
+        uniform vec2 uDiscCenter;   // px from bottom-left
+        uniform float uDiscRadius;  // px
+        uniform vec2 uJitter;       // sub-pixel Halton offset in [-0.5, 0.5]
+        uniform sampler2D uLabelTex;
+
+        const float PI = 3.14159265359;
+        const float CAM_DIST = 13.0;
+        const float CAM_TARGET_Y = 1.40;
+        const float CAM_PITCH = 0.10;
+
+        // Material IDs
+        const int MAT_NONE = 0;
+        const int MAT_GLASS = 1;
+        const int MAT_LIQUID = 2;
+        const int MAT_GOLD = 3;
+        const int MAT_NOZZLE = 4;
+        const int MAT_CAP = 5;
+
+        float smax(float a, float b, float k) {
+          float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+          return mix(a, b, h) + k * h * (1.0 - h);
+        }
+
+        float smin(float a, float b, float k) {
+          float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+          return mix(b, a, h) - k * h * (1.0 - h);
+        }
+
+        mat2 rot2(float a) {
+          float c = cos(a), s = sin(a);
+          return mat2(c, -s, s, c);
+        }
+
+        // Convert world point to bottle-local space (rotates around (0, 1.25, 0))
+        vec3 toBottle(vec3 p) {
+          vec3 q = p - vec3(0.0, 1.25, 0.0);
+          q.xy = rot2(-uRoll) * q.xy;
+          q.xz = rot2(-uYaw) * q.xz;
+          return q + vec3(0.0, 1.25, 0.0);
+        }
+
+        vec3 toBottleDir(vec3 d) {
+          vec3 q = d;
+          q.xy = rot2(-uRoll) * q.xy;
+          q.xz = rot2(-uYaw) * q.xz;
+          return q;
+        }
+
+        vec3 fromBottleDir(vec3 d) {
+          vec3 q = d;
+          q.xz = rot2(uYaw) * q.xz;
+          q.xy = rot2(uRoll) * q.xy;
+          return q;
+        }
+
+        // Convert bottle-local point to cap-local space (closed center at y = 2.415)
+        vec3 toCap(vec3 p) {
+          vec3 q = p - vec3(uCapShift, 2.415 + uCapLift, 0.0);
+          q.xy = rot2(-uCapTilt) * q.xy;
+          q.yz = rot2(-uCapPitch) * q.yz;
+          return q;
+        }
+
+        float sdRoundedBox2D(vec2 p, vec2 b, float r) {
+          vec2 q = abs(p) - (b - r);
+          return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+        }
+
+        // Outer glass body: half-w 1.0, half-d 0.55, h 1.93,
+        // vertical corners 0.21, top edge 0.19, base edge 0.085,
+        // rounded shoulders 0.43 joined with 0.05 smooth max
+        float sdGlass(vec3 p) {
+          const float h = 1.93;
+          const float rVert = 0.21;
+          const float rBot = 0.085;
+          const float rTop = 0.19;
+          const float rSh = 0.43;
+
+          float dxz = sdRoundedBox2D(p.xz, vec2(1.0, 0.55), rVert);
+
+          vec2 bBot = vec2(dxz + rBot, rBot - p.y);
+          float dBot = length(max(bBot, 0.0)) + min(max(bBot.x, bBot.y), 0.0) - rBot;
+
+          vec2 bTop = vec2(dxz + rTop, p.y - (h - rTop));
+          float dTop = length(max(bTop, 0.0)) + min(max(bTop.x, bTop.y), 0.0) - rTop;
+
+          float dBox = max(dBot, dTop);
+
+          // Sculpted rounded X-shoulders (r = 0.43) joining seamlessly to crown
+          float dsX = abs(p.x) - (1.0 - rSh);
+          float dyTop = p.y - (h - rSh);
+          float dShX = length(max(vec2(dsX, dyTop), 0.0)) + min(max(dsX, dyTop), 0.0) - rSh;
+
+          return smax(dBox, dShX, 0.05);
+        }
+
+        // Liquid inside: half-w 0.925, half-d 0.475, y 0.33 to 1.82, corner radius 0.15
+        float sdLiquid(vec3 p) {
+          float dxz = sdRoundedBox2D(p.xz, vec2(0.925, 0.475), 0.15);
+
+          // Subtle corner points where the thick glass columns meet the face
+          float cornerProx = smoothstep(0.58, 0.86, abs(p.x)) * smoothstep(0.18, 0.42, abs(p.z));
+          float yBot = 0.33 - 0.032 * cornerProx;
+          // Gentle concave meniscus along edges at top
+          float edgeProx = smoothstep(0.70, 0.92, abs(p.x)) + smoothstep(0.28, 0.47, abs(p.z));
+          float yTop = 1.82 + 0.012 * clamp(edgeProx, 0.0, 1.0);
+
+          float r = 0.12;
+          float dBot = length(max(vec2(dxz + r, yBot + r - p.y), 0.0))
+                     + min(max(dxz + r, yBot + r - p.y), 0.0) - r;
+          float dTop = length(max(vec2(dxz + 0.09, p.y - (yTop - 0.09)), 0.0))
+                     + min(max(dxz + 0.09, p.y - (yTop - 0.09)), 0.0) - 0.09;
+
+          return max(dBot, dTop);
+        }
+
+        float sdCylinderBevel(vec3 p, float r, float halfH, float bev) {
+          vec2 d = vec2(length(p.xz) - (r - bev), abs(p.y) - (halfH - bev));
+          return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - bev;
+        }
+
+        // Gold atomizer assembly
+        float sdGold(vec3 p, out int subMat) {
+          subMat = MAT_GOLD;
+          // Collar r=0.33 at y=1.925
+          float dCollar = sdCylinderBevel(p - vec3(0.0, 1.935, 0.0), 0.33, 0.035, 0.01);
+          // Wider ring r=0.405 at y=1.985
+          float dRing = sdCylinderBevel(p - vec3(0.0, 1.995, 0.0), 0.405, 0.042, 0.015);
+          // Neck r=0.285 at y=2.165
+          float dNeck = sdCylinderBevel(p - vec3(0.0, 2.165, 0.0), 0.285, 0.155, 0.015);
+          // Pump head r=0.21 at y=2.435
+          float dHead = sdCylinderBevel(p - vec3(0.0, 2.435, 0.0), 0.21, 0.135, 0.022);
+          // Small nozzle ring protruding slightly on +Z
+          vec3 np = p - vec3(0.0, 2.455, 0.205);
+          float dNozRim = sdCylinderBevel(np.xzy, 0.044, 0.018, 0.005);
+          float dNozHole = length(np.xy) - 0.021;
+
+          float d = min(min(dCollar, dRing), min(dNeck, dHead));
+          d = min(d, dNozRim);
+
+          if (np.z > 0.002 && dNozHole < 0.0 && abs(np.z) < 0.028) {
+            subMat = MAT_NOZZLE;
+          }
+          return d;
+        }
+
+        // Hollow cap cylinder: radius 0.525, half height 0.36, edge radius 0.035
+        float sdCap(vec3 p) {
+          vec3 q = toCap(p);
+          float dOuter = sdCylinderBevel(q, 0.525, 0.36, 0.035);
+          // Hollow bore open at the bottom
+          vec2 dIn = vec2(length(q.xz) - 0.415, q.y - 0.25);
+          float dInner = min(max(dIn.x, dIn.y), 0.0) + length(max(dIn, 0.0));
+          return max(dOuter, -dInner);
+        }
+
+        float mapSolid(vec3 p, out int mat) {
+          float dg = sdGlass(p);
+          int gSub = MAT_GOLD;
+          float dgo = sdGold(p, gSub);
+          float dc = sdCap(p);
+
+          float d = dg;
+          mat = MAT_GLASS;
+          if (dgo < d) { d = dgo; mat = gSub; }
+          if (dc < d) { d = dc; mat = MAT_CAP; }
+          return d;
+        }
+
+        vec3 calcNormalGlass(vec3 p) {
+          const float e = 0.0018;
+          vec2 k = vec2(1.0, -1.0);
+          return normalize(
+            k.xyy * sdGlass(p + k.xyy * e) +
+            k.yyx * sdGlass(p + k.yyx * e) +
+            k.yxy * sdGlass(p + k.yxy * e) +
+            k.xxx * sdGlass(p + k.xxx * e)
+          );
+        }
+
+        vec3 calcNormalLiquid(vec3 p) {
+          const float e = 0.0018;
+          vec2 k = vec2(1.0, -1.0);
+          return normalize(
+            k.xyy * sdLiquid(p + k.xyy * e) +
+            k.yyx * sdLiquid(p + k.yyx * e) +
+            k.yxy * sdLiquid(p + k.yxy * e) +
+            k.xxx * sdLiquid(p + k.xxx * e)
+          );
+        }
+
+        vec3 calcNormalGold(vec3 p) {
+          const float e = 0.0012;
+          vec2 k = vec2(1.0, -1.0);
+          int m;
+          return normalize(
+            k.xyy * sdGold(p + k.xyy * e, m) +
+            k.yyx * sdGold(p + k.yyx * e, m) +
+            k.yxy * sdGold(p + k.yxy * e, m) +
+            k.xxx * sdGold(p + k.xxx * e, m)
+          );
+        }
+
+        vec3 calcNormalCap(vec3 p) {
+          const float e = 0.0015;
+          vec2 k = vec2(1.0, -1.0);
+          return normalize(
+            k.xyy * sdCap(p + k.xyy * e) +
+            k.yyx * sdCap(p + k.yyx * e) +
+            k.yxy * sdCap(p + k.yxy * e) +
+            k.xxx * sdCap(p + k.xxx * e)
+          );
+        }
+
+        // Convert sRGB to linear
+        vec3 toLinear(vec3 c) {
+          return pow(max(c, 0.0), vec3(2.2));
+        }
+
+        // Stage backdrop color behind bottle for authentic glass exit refraction
+        vec3 sampleBackdrop(vec2 screenUv, vec3 rdWorld) {
+          vec2 dUv = (screenUv - vec2(0.5, 0.54)) / vec2(0.62, 0.74);
+          float rDay = clamp(length(dUv), 0.0, 1.0);
+          vec3 dayCol = mix(
+            toLinear(vec3(0.941, 0.914, 0.863)), // #f0e9dc
+            toLinear(vec3(0.929, 0.812, 0.808)), // #edcfce
+            smoothstep(0.0, 1.0, rDay)
+          );
+
+          vec2 nUv = (screenUv - vec2(0.66, 0.50)) / vec2(0.52, 0.72);
+          float rNight = clamp(length(nUv), 0.0, 1.0);
+          vec3 nightCol = mix(
+            toLinear(vec3(0.361, 0.102, 0.251)), // #5c1a40
+            toLinear(vec3(0.208, 0.063, 0.169)), // #35102b
+            smoothstep(0.0, 1.0, rNight)
+          );
+
+          vec3 col = mix(dayCol, nightCol, uNight);
+
+          // Include luminous disc behind bottle on section 4
+          if (uDiscFactor > 0.001) {
+            vec2 px = screenUv * uRes;
+            float dDist = length(px - uDiscCenter) / max(uDiscRadius, 1.0);
+            float discMask = smoothstep(1.06, 0.92, dDist);
+            float vy = clamp((px.y - (uDiscCenter.y - uDiscRadius)) / max(2.0 * uDiscRadius, 1.0), 0.0, 1.0);
+            vec3 discCol = mix(
+              toLinear(vec3(0.925, 0.761, 0.722)),
+              toLinear(vec3(0.969, 0.914, 0.812)),
+              vy
+            );
+            // Warm glow halo at night
+            discCol *= mix(1.0, 1.18, uNight);
+            col = mix(col, discCol, discMask * uDiscFactor);
+          }
+
+          // Subtle directional warmth biased to lower left so ruby liquid glows there
+          float glow = smoothstep(0.6, -0.6, rdWorld.x) * smoothstep(0.4, -0.5, rdWorld.y);
+          col += mix(vec3(0.45, 0.30, 0.22), vec3(0.36, 0.12, 0.18), uNight) * glow * 0.55;
+          return col;
+        }
+
+        // Studio lighting fixed to the camera (NOT the bottle)
+        vec3 evalStudioEnv(vec3 rWorld) {
+          float az = atan(rWorld.x, rWorld.z) * (180.0 / PI);
+          float el = asin(clamp(rWorld.y, -1.0, 1.0)) * (180.0 / PI);
+
+          // Ambient stage fill
+          vec3 dayEnv = vec3(0.14, 0.10, 0.10);
+          vec3 nightEnv = vec3(0.055, 0.025, 0.045);
+          vec3 env = mix(dayEnv, nightEnv, uNight);
+
+          // Tall soft panel on left: -60 to -21 deg
+          float leftP = smoothstep(-64.0, -52.0, az) * smoothstep(-17.0, -28.0, az);
+          float leftV = smoothstep(-48.0, -18.0, el) * smoothstep(68.0, 36.0, el);
+          float leftPanel = leftP * leftV;
+          env += mix(vec3(1.55, 1.44, 1.34), vec3(1.30, 0.92, 0.96), uNight) * leftPanel * 1.15;
+
+          // Tight inner core strip on left panel for crisp vertical glass glint
+          float leftCore = smoothstep(-46.0, -39.0, az) * smoothstep(-29.0, -35.0, az) * leftV;
+          env += mix(vec3(2.2, 2.05, 1.92), vec3(1.9, 1.40, 1.48), uNight) * leftCore * 0.85;
+
+          // Weaker panel on right: 86 to 132 deg
+          float rightP = smoothstep(82.0, 94.0, az) * smoothstep(138.0, 122.0, az);
+          float rightV = smoothstep(-40.0, -10.0, el) * smoothstep(58.0, 26.0, el);
+          env += mix(vec3(0.75, 0.64, 0.62), vec3(0.62, 0.34, 0.44), uNight) * rightP * rightV * 0.72;
+
+          // Faint rim panel behind left
+          float backLeft = smoothstep(-168.0, -142.0, az) * smoothstep(-115.0, -135.0, az);
+          float backV = smoothstep(-25.0, 5.0, el) * smoothstep(60.0, 30.0, el);
+          env += mix(vec3(0.85, 0.68, 0.65), vec3(1.15, 0.62, 0.78), uNight) * backLeft * backV * 0.55;
+
+          // Soft top light
+          float topL = smoothstep(32.0, 74.0, el);
+          env += mix(vec3(0.95, 0.88, 0.82), vec3(0.55, 0.34, 0.44), uNight) * topL * 0.70;
+
+          // Gentle lower bounce
+          float botB = smoothstep(-5.0, -65.0, el);
+          env += mix(vec3(0.28, 0.16, 0.15), vec3(0.16, 0.05, 0.09), uNight) * botB * 0.45;
+
+          return env;
+        }
+
+        // Shade brushed warm gold
+        vec3 shadeGold(vec3 pLocal, vec3 nLocal, vec3 rdWorld) {
+          vec3 nWorld = normalize(fromBottleDir(nLocal));
+          vec3 v = -rdWorld;
+          float ndv = max(dot(nWorld, v), 0.0);
+          vec3 r = reflect(rdWorld, nWorld);
+
+          // Brushed anisotropic horizontal micro-streaks
+          float brush = 0.90 + 0.10 * sin(pLocal.y * 280.0 + sin(pLocal.x * 16.0) * 1.4);
+          vec3 baseGold = vec3(0.64, 0.35, 0.12) * brush;
+
+          vec3 env = evalStudioEnv(r);
+          // Warm key from left-front camera space
+          vec3 lKey = normalize(vec3(-0.68, 0.42, 0.60));
+          vec3 hKey = normalize(lKey + v);
+          float spec = pow(max(dot(nWorld, hKey), 0.0), 42.0);
+          float diff = 0.30 + 0.70 * max(dot(nWorld, lKey), 0.0);
+
+          // Slight dark contrast band on right side
+          float rightDark = smoothstep(-0.2, 0.85, nWorld.x);
+          float f0 = mix(0.68, 1.0, pow(max(1.0 - ndv, 0.0), 4.0));
+
+          vec3 col = baseGold * (diff * 0.45 + 0.18);
+          col += baseGold * env * f0 * 1.55;
+          col += vec3(1.0, 0.82, 0.56) * spec * 1.25;
+          col *= mix(1.0, 0.48, rightDark * 0.65);
+          return col;
+        }
+
+        // Shade dark red lacquer cap
+        vec3 shadeCap(vec3 pLocal, vec3 nLocal, vec3 rdWorld) {
+          vec3 nWorld = normalize(fromBottleDir(nLocal));
+          vec3 v = -rdWorld;
+          float ndv = max(dot(nWorld, v), 0.0);
+          vec3 r = reflect(rdWorld, nWorld);
+
+          // Dark red lacquer linear base: (0.50, 0.0035, 0.030)
+          vec3 base = vec3(0.50, 0.0035, 0.030);
+
+          // Hollow interior gets deeply shaded
+          vec3 cq = toCap(pLocal);
+          float isInner = smoothstep(0.42, 0.38, length(cq.xz)) * step(cq.y, 0.25);
+          if (isInner > 0.5) {
+            return base * 0.08;
+          }
+
+          vec3 lKey = normalize(vec3(-0.55, 0.38, 0.74));
+          vec3 hKey = normalize(lKey + v);
+          float diff = 0.22 + 0.78 * max(dot(nWorld, lKey), 0.0);
+
+          // One broad soft highlight left of centre
+          float broadH = pow(max(dot(nWorld, normalize(vec3(-0.48, 0.18, 0.86))), 0.0), 14.0);
+          float sharpH = pow(max(dot(nWorld, hKey), 0.0), 72.0);
+          // Dark band on right side of cylinder
+          float darkBand = smoothstep(0.18, 0.62, nWorld.x) * smoothstep(0.96, 0.72, nWorld.x);
+
+          float fres = 0.042 + 0.958 * pow(max(1.0 - ndv, 0.0), 5.0);
+          vec3 env = evalStudioEnv(r);
+
+          vec3 col = base * diff * mix(1.0, 0.34, darkBand);
+          col += vec3(0.95, 0.58, 0.56) * broadH * mix(0.44, 0.32, uNight);
+          col += env * fres * 0.75 * mix(1.0, 0.4, darkBand);
+          col += vec3(1.0, 0.88, 0.84) * sharpH * 0.65;
+          return col;
+        }
+
+        // Sample front silk-screened print (blank on back)
+        vec4 sampleFrontPrint(vec3 pLocal, vec3 nLocal) {
+          if (nLocal.z < 0.72 || pLocal.z < 0.42) return vec4(0.0);
+          // "Isolvie" ~0.9 units wide, slightly above the middle (y ~ 1.18)
+          float halfW = 0.56;
+          float yMin = 0.90;
+          float yMax = 1.46;
+          vec2 uv = vec2(
+            (pLocal.x + halfW) / (2.0 * halfW),
+            1.0 - (pLocal.y - yMin) / (yMax - yMin)
+          );
+          if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec4(0.0);
+          vec4 tex = texture(uLabelTex, uv);
+          // rgb(230,194,158) in linear light
+          vec3 goldPrint = toLinear(vec3(230.0, 194.0, 158.0) / 255.0);
+          return vec4(goldPrint, tex.a);
+        }
+
+        // Trace glass + liquid optics with refraction & up to 3 internal bounces
+        vec3 traceGlassOptical(vec3 pEntry, vec3 nEntryLocal, vec3 rdLocal, vec3 rdWorld, vec2 screenUv) {
+          const float ior = 1.5;
+          const vec3 liqSigma = vec3(0.62, 9.5, 5.4);
+          const vec3 glassSigma = vec3(0.08, 0.055, 0.065);
+
+          vec3 nEntryWorld = normalize(fromBottleDir(nEntryLocal));
+          float ndv = clamp(dot(nEntryWorld, -rdWorld), 0.0, 1.0);
+          float fres0 = 0.042 + 0.958 * pow(max(1.0 - ndv, 0.0), 5.0);
+
+          // Exterior reflection
+          vec3 reflDirW = reflect(rdWorld, nEntryWorld);
+          vec3 reflCol = evalStudioEnv(reflDirW);
+
+          // Refract into glass
+          vec3 curP = pEntry - nEntryLocal * 0.008;
+          vec3 curD = refract(rdLocal, nEntryLocal, 1.0 / ior);
+          if (length(curD) < 0.01) {
+            return reflCol;
+          }
+          curD = normalize(curD);
+
+          vec3 transmittance = vec3(1.0);
+          vec3 accumLight = vec3(0.0);
+          bool inLiquid = false;
+          float totalGlassDist = 0.0;
+          float totalLiqDist = 0.0;
+          int bounces = 0;
+
+          // March through glass & liquid up to 3 inner bounces
+          float t = 0.0;
+          for (int i = 0; i < 64; i++) {
+            float dg = -sdGlass(curP); // positive inside glass
+            float dl = sdLiquid(curP); // negative inside liquid
+
+            // Detect liquid entry/exit
+            if (!inLiquid && dl < 0.002) {
+              vec3 nl = calcNormalLiquid(curP);
+              // Slight optical bend entering liquid (1.5 -> 1.37 approx)
+              curD = normalize(refract(curD, nl, 1.06));
+              inLiquid = true;
+              curP += curD * 0.01;
+              continue;
+            }
+            if (inLiquid && dl > 0.002) {
+              vec3 nl = -calcNormalLiquid(curP);
+              vec3 refr = refract(curD, nl, 1.0 / 1.06);
+              curD = normalize(length(refr) > 0.01 ? refr : reflect(curD, nl));
+              inLiquid = false;
+              curP += curD * 0.01;
+              continue;
+            }
+
+            // Detect hitting inner wall of glass (exit or TIR)
+            if (dg < 0.004 && i > 1) {
+              vec3 ng = -calcNormalGlass(curP);
+              vec3 exitRefr = refract(curD, ng, ior);
+              if (length(exitRefr) > 0.01) {
+                // Exit to air! Sample stage behind bottle
+                vec3 exitW = normalize(fromBottleDir(exitRefr));
+                // Project exit direction onto subtle screen shift for realistic magnification
+                vec2 refrUv = screenUv + exitW.xy * 0.075;
+                vec3 bg = sampleBackdrop(clamp(refrUv, 0.02, 0.98), exitW);
+                float exitF = 0.042 + 0.958 * pow(max(1.0 - clamp(dot(-curD, ng), 0.0, 1.0), 0.0), 5.0);
+                accumLight += transmittance * bg * (1.0 - exitF);
+
+                // Tiny inner bounce highlight on rear shoulder
+                if (bounces < 3 && exitF > 0.22) {
+                  curD = normalize(reflect(curD, ng));
+                  transmittance *= exitF * 0.85;
+                  curP += curD * 0.012;
+                  bounces++;
+                  continue;
+                }
+                break;
+              } else {
+                // Total internal reflection — creates crisp vertical glass side columns!
+                curD = normalize(reflect(curD, ng));
+                transmittance *= 0.82;
+                curP += curD * 0.012;
+                bounces++;
+                if (bounces >= 3) {
+                  vec3 fallbackW = normalize(fromBottleDir(curD));
+                  accumLight += transmittance * sampleBackdrop(screenUv, fallbackW) * 0.6;
+                  break;
+                }
+                continue;
+              }
+            }
+
+            float stepLen = clamp(inLiquid ? abs(dl) : min(max(dg, 0.008), max(abs(dl), 0.008)), 0.015, 0.095);
+            curP += curD * stepLen;
+            t += stepLen;
+
+            if (inLiquid) {
+              totalLiqDist += stepLen;
+              transmittance *= exp(-liqSigma * stepLen);
+            } else {
+              totalGlassDist += stepLen;
+              transmittance *= exp(-glassSigma * stepLen);
+            }
+
+            if (t > 4.2) {
+              vec3 endW = normalize(fromBottleDir(curD));
+              accumLight += transmittance * sampleBackdrop(screenUv, endW);
+              break;
+            }
+          }
+
+          // Enhance signature jewel-like lower-left ruby glow & dark top-right wine depth
+          vec2 faceXY = pEntry.xy;
+          float lowerLeft = smoothstep(0.65, -0.82, faceXY.x) * smoothstep(1.65, 0.42, faceXY.y);
+          float upperRight = smoothstep(-0.25, 0.90, faceXY.x) * smoothstep(0.62, 1.78, faceXY.y);
+          float insideLiqBand = smoothstep(0.28, 0.38, faceXY.y) * smoothstep(1.86, 1.74, faceXY.y)
+                              * smoothstep(0.95, 0.78, abs(faceXY.x));
+          accumLight += vec3(0.75, 0.045, 0.14) * lowerLeft * insideLiqBand * mix(0.65, 0.95, uNight);
+          accumLight *= mix(1.0, 0.28, upperRight * insideLiqBand * 0.72);
+
+          // Thick clear glass base: pale clear base with fine horizontal refraction lines
+          float baseMask = smoothstep(0.35, 0.27, faceXY.y) * smoothstep(0.01, 0.07, faceXY.y);
+          if (baseMask > 0.001) {
+            float hLines = 0.5 + 0.5 * sin(faceXY.y * 175.0);
+            float baseWine = smoothstep(0.14, 0.33, faceXY.y);
+            vec3 clearBase = mix(
+              toLinear(vec3(0.94, 0.89, 0.86)),
+              toLinear(vec3(0.45, 0.16, 0.24)),
+              baseWine * 0.55 + uNight * 0.45
+            );
+            clearBase += vec3(0.35, 0.28, 0.26) * pow(hLines, 5.0) * 0.32 * (1.0 - 0.5 * uNight);
+            accumLight = mix(accumLight, clearBase, baseMask * 0.52);
+
+            // Tiny crisp meniscus corner points sitting above the clear base
+            float colX = smoothstep(0.66, 0.84, abs(faceXY.x)) * smoothstep(0.97, 0.86, abs(faceXY.x));
+            float ptY = smoothstep(0.36, 0.31, faceXY.y) * smoothstep(0.24, 0.30, faceXY.y);
+            accumLight = mix(accumLight, vec3(0.24, 0.005, 0.035), colX * ptY * 0.65);
+          }
+
+          // Thick glass side columns beside framed front face
+          float xAbs = abs(faceXY.x);
+          float colFrame = smoothstep(0.75, 0.83, xAbs) * smoothstep(0.99, 0.90, xAbs);
+          float innerDarkLine = smoothstep(0.745, 0.77, xAbs) * smoothstep(0.798, 0.772, xAbs)
+                              * smoothstep(0.08, 0.18, faceXY.y) * smoothstep(1.86, 1.72, faceXY.y);
+          float colGlow = colFrame * smoothstep(0.06, 0.18, faceXY.y) * smoothstep(1.88, 1.65, faceXY.y);
+          // Left column bright bevel highlight, right nearly gone
+          float leftBias = smoothstep(0.4, -0.7, faceXY.x);
+          float rightBias = smoothstep(-0.4, 0.8, faceXY.x);
+          accumLight *= (1.0 - innerDarkLine * 0.48);
+          accumLight += vec3(0.95, 0.84, 0.80) * colGlow * leftBias * 0.28;
+          accumLight += vec3(0.45, 0.28, 0.30) * colGlow * rightBias * 0.08;
+
+          // Fine bevel highlight along left front outer edge
+          float leftOuterEdge = smoothstep(0.91, 0.975, -faceXY.x) * smoothstep(0.10, 0.24, faceXY.y) * smoothstep(1.86, 1.62, faceXY.y);
+          float rightOuterEdge = smoothstep(0.91, 0.975, faceXY.x) * smoothstep(0.10, 0.24, faceXY.y) * smoothstep(1.86, 1.62, faceXY.y);
+          vec3 edgeLine = vec3(1.8, 1.65, 1.55) * (leftOuterEdge * 0.42 + rightOuterEdge * 0.05) * smoothstep(0.3, 0.85, nEntryLocal.z);
+
+          // Combine refraction + Fresnel surface reflection + edge bevel glint
+          float rWeight = clamp(fres0 * 1.15, 0.042, 0.88);
+          vec3 col = mix(accumLight, reflCol, rWeight) + edgeLine;
+
+          // Internal gold dip tube faint hint through the ruby liquid
+          float tubeX = abs(pEntry.x - 0.008);
+          if (pEntry.z > 0.0 && pEntry.y > 0.20 && pEntry.y < 1.90 && tubeX < 0.022 && abs(nEntryLocal.z) > 0.7) {
+            float tubeMask = smoothstep(0.022, 0.006, tubeX);
+            col = mix(col, col + vec3(0.22, 0.08, 0.08), tubeMask * 0.32 * (1.0 - upperRight * 0.6));
+          }
+
+          // Front silk-screened print (blank on back)
+          vec4 printSample = sampleFrontPrint(pEntry, nEntryLocal);
+          if (printSample.a > 0.002) {
+            vec3 litPrint = printSample.rgb * mix(vec3(0.95, 0.90, 0.86), vec3(1.12, 1.02, 0.94), 0.35 + 0.65 * leftBias);
+            litPrint += reflCol * 0.14;
+            col = mix(col, litPrint, printSample.a * 0.94);
+          }
+
+          return col;
+        }
+
+        // Wine-coloured contact ellipse + wider fainter ellipse (42% strength)
+        vec4 evalShadow(vec2 screenPx) {
+          float sPx = uBottleScale;
+          vec2 rel = (screenPx - uBottleCenter) / sPx;
+          // Bottle base sits at y = -1.40 in relative target coords; drops lower when tilted
+          float tiltDrop = 0.04 + 0.14 * abs(sin(uRoll));
+          vec2 baseCenter = vec2(sin(uRoll) * 0.45, -1.36 - tiltDrop);
+          vec2 d = rel - baseCenter;
+
+          // Tight contact ellipse
+          float e1 = length(vec2(d.x / 0.96, d.y / 0.18));
+          float sh1 = exp(-e1 * e1 * 2.4) * 0.56;
+
+          // Wider fainter ellipse (42% strength)
+          float e2 = length(vec2(d.x / 1.52, d.y / 0.30));
+          float sh2 = exp(-e2 * e2 * 1.45) * 0.42 * 0.42;
+
+          float a = clamp(sh1 + sh2, 0.0, 0.68);
+          vec3 wineCol = mix(
+            toLinear(vec3(0.32, 0.04, 0.13)),
+            toLinear(vec3(0.11, 0.015, 0.055)),
+            uNight
+          );
+          return vec4(wineCol, a);
+        }
+
+        void main() {
+          vec2 px = gl_FragCoord.xy + uJitter;
+          vec2 screenUv = px / uRes;
+
+          // Camera basis: looking at (0, 1.40, 0), distance 13, pitched down 0.10 rad
+          vec3 camFwd = normalize(vec3(0.0, -sin(CAM_PITCH), -cos(CAM_PITCH)));
+          vec3 camRight = vec3(1.0, 0.0, 0.0);
+          vec3 camUp = normalize(cross(camRight, camFwd));
+          vec3 roWorld = vec3(0.0, CAM_TARGET_Y, 0.0) - camFwd * CAM_DIST;
+
+          // Offset pixel relative to bottle screen center, scaled so 1 bottle unit = uBottleScale px
+          vec2 pOff = (px - uBottleCenter) / uBottleScale;
+          vec3 rdWorld = normalize(camFwd * CAM_DIST + camRight * pOff.x + camUp * pOff.y);
+
+          // Ray in bottle-local coordinates
+          vec3 ro = toBottle(roWorld);
+          vec3 rd = normalize(toBottleDir(rdWorld));
+
+          // Ground shadow underneath bottle
+          vec4 shadow = evalShadow(px);
+
+          // Quick bounding sphere reject for speed
+          float bProj = dot(-ro, rd);
+          vec3 closest = ro + rd * bProj;
+          if (length(closest - vec3(0.0, 1.55 + uCapLift * 0.5, 0.0)) > 2.55) {
+            fragColor = vec4(shadow.rgb * shadow.a, shadow.a);
+            return;
+          }
+
+          // Primary ray march
+          float t = max(0.0, bProj - 2.6);
+          float tMax = bProj + 2.6;
+          int hitMat = MAT_NONE;
+          vec3 pHit = ro;
+
+          for (int i = 0; i < 84; i++) {
+            pHit = ro + rd * t;
+            int m;
+            float d = mapSolid(pHit, m);
+            if (d < 0.0016) {
+              hitMat = m;
+              break;
+            }
+            t += d * 0.92;
+            if (t > tMax) break;
+          }
+
+          if (hitMat == MAT_NONE) {
+            fragColor = vec4(shadow.rgb * shadow.a, shadow.a);
+            return;
+          }
+
+          vec3 col = vec3(0.0);
+          if (hitMat == MAT_GLASS) {
+            vec3 n = calcNormalGlass(pHit);
+            col = traceGlassOptical(pHit, n, rd, rdWorld, screenUv);
+          } else if (hitMat == MAT_GOLD) {
+            vec3 n = calcNormalGold(pHit);
+            col = shadeGold(pHit, n, rdWorld);
+          } else if (hitMat == MAT_NOZZLE) {
+            col = vec3(0.04, 0.015, 0.012);
+          } else if (hitMat == MAT_CAP) {
+            vec3 n = calcNormalCap(pHit);
+            col = shadeCap(pHit, n, rdWorld);
+          }
+
+          // Output premultiplied linear color over shadow
+          vec3 finalRgb = col;
+          float finalA = 1.0;
+          fragColor = vec4(finalRgb, finalA);
+        }
+      `;
+
+      const BLIT_FRAG = `#version 300 es
+        precision highp float;
+        in vec2 vUv;
+        out vec4 fragColor;
+        uniform sampler2D uAccumTex;
+        uniform float uOpacity;
+
+        vec3 acesFilm(vec3 x) {
+          return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+        }
+
+        void main() {
+          vec4 acc = texture(uAccumTex, vUv);
+          float a = clamp(acc.a, 0.0, 1.0);
+          if (a < 0.001) {
+            fragColor = vec4(0.0);
+            return;
+          }
+          // Unpremultiply linear RGB, gentle filmic tonemap + sRGB encode, re-premultiply
+          vec3 lin = acc.rgb / max(a, 0.001);
+          vec3 mapped = acesFilm(lin * 1.04);
+          vec3 srgb = pow(max(mapped, 0.0), vec3(1.0 / 2.2));
+          float outA = a * uOpacity;
+          fragColor = vec4(srgb * outA, outA);
+        }
+      `;
+
+      function compileShader(type, src) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        return sh;
+      }
+
+      function initWebGL() {
+        if (!gl) return;
+        const parallelExt = gl.getExtension("KHR_parallel_shader_compile");
+        const floatExt = gl.getExtension("EXT_color_buffer_float");
+        const halfFloatExt = gl.getExtension("EXT_color_buffer_half_float");
+
+        const vs = compileShader(gl.VERTEX_SHADER, FULLSCREEN_VERT);
+        const fsBottle = compileShader(gl.FRAGMENT_SHADER, BOTTLE_FRAG);
+        const fsBlit = compileShader(gl.FRAGMENT_SHADER, BLIT_FRAG);
+
+        const progBottle = gl.createProgram();
+        gl.attachShader(progBottle, vs);
+        gl.attachShader(progBottle, fsBottle);
+        gl.linkProgram(progBottle);
+
+        const progBlit = gl.createProgram();
+        gl.attachShader(progBlit, vs);
+        gl.attachShader(progBlit, fsBlit);
+        gl.linkProgram(progBlit);
+
+        glState = {
+          parallelExt,
+          useHalfFloat: !!(floatExt || halfFloatExt),
+          vs,
+          fsBottle,
+          fsBlit,
+          progBottle,
+          progBlit,
+          uniforms: null,
+          blitUniforms: null,
+          vao: gl.createVertexArray(),
+          labelTex: null,
+          fbo: gl.createFramebuffer(),
+          accumTex: gl.createTexture(),
+          texW: 0,
+          texH: 0,
+          sampleCount: 0,
+          lastFrameMs: 16
+        };
+
+        checkCompile();
+      }
+
+      function checkCompile() {
+        if (!glState) return false;
+        if (shaderCompiled) return true;
+        const ext = glState.parallelExt;
+        if (ext) {
+          const bDone = gl.getProgramParameter(glState.progBottle, ext.COMPLETION_STATUS_KHR);
+          const lDone = gl.getProgramParameter(glState.progBlit, ext.COMPLETION_STATUS_KHR);
+          if (!bDone || !lDone) return false;
+        }
+
+        if (!gl.getProgramParameter(glState.progBottle, gl.LINK_STATUS)) {
+          console.error("Bottle shader link error:", gl.getProgramInfoLog(glState.progBottle));
+          glState = null;
+          return false;
+        }
+        if (!gl.getProgramParameter(glState.progBlit, gl.LINK_STATUS)) {
+          console.error("Blit shader link error:", gl.getProgramInfoLog(glState.progBlit));
+          glState = null;
+          return false;
+        }
+
+        const p = glState.progBottle;
+        glState.uniforms = {
+          uRes: gl.getUniformLocation(p, "uRes"),
+          uBottleCenter: gl.getUniformLocation(p, "uBottleCenter"),
+          uBottleScale: gl.getUniformLocation(p, "uBottleScale"),
+          uRoll: gl.getUniformLocation(p, "uRoll"),
+          uYaw: gl.getUniformLocation(p, "uYaw"),
+          uCapLift: gl.getUniformLocation(p, "uCapLift"),
+          uCapTilt: gl.getUniformLocation(p, "uCapTilt"),
+          uCapPitch: gl.getUniformLocation(p, "uCapPitch"),
+          uCapShift: gl.getUniformLocation(p, "uCapShift"),
+          uNight: gl.getUniformLocation(p, "uNight"),
+          uDiscFactor: gl.getUniformLocation(p, "uDiscFactor"),
+          uDiscCenter: gl.getUniformLocation(p, "uDiscCenter"),
+          uDiscRadius: gl.getUniformLocation(p, "uDiscRadius"),
+          uJitter: gl.getUniformLocation(p, "uJitter"),
+          uLabelTex: gl.getUniformLocation(p, "uLabelTex")
+        };
+
+        glState.blitUniforms = {
+          uAccumTex: gl.getUniformLocation(glState.progBlit, "uAccumTex"),
+          uOpacity: gl.getUniformLocation(glState.progBlit, "uOpacity")
+        };
+
+        // Upload initial label texture (refreshed after fonts finish loading)
+        glState.labelTex = gl.createTexture();
+        uploadLabelTexture();
+
+        resizeCanvas();
+        shaderCompiled = true;
+        webglReady = true;
+        return true;
+      }
+
+      function uploadLabelTexture() {
+        if (!gl || !glState || !glState.labelTex) return;
+        const c = createLabelTextureCanvas();
+        gl.bindTexture(gl.TEXTURE_2D, glState.labelTex);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        glState.sampleCount = 0;
+      }
+
+      function resizeCanvas() {
+        updateViewportMetrics();
+        if (!gl || !glState) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.round(vw * dpr));
+        const h = Math.max(1, Math.round(vh * dpr));
+        if (canvas.width === w && canvas.height === h && glState.texW === w && glState.texH === h) return;
+
+        canvas.width = w;
+        canvas.height = h;
+        glState.texW = w;
+        glState.texH = h;
+
+        gl.bindTexture(gl.TEXTURE_2D, glState.accumTex);
+        if (glState.useHalfFloat) {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+        } else {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        }
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, glState.fbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, glState.accumTex, 0);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+        glState.sampleCount = 0;
+      }
+
+      // Halton (2, 3) sequence for smooth jittered accumulation
+      function halton(index, base) {
+        let f = 1;
+        let r = 0;
+        let i = index;
+        while (i > 0) {
+          f /= base;
+          r += f * (i % base);
+          i = Math.floor(i / base);
+        }
+        return r;
+      }
+
+      function computeScissorPx() {
+        const dpr = canvas.width / Math.max(1, vw);
+        const sPx = bottle.s * unitPx * bottle.scaleMul * dpr;
+        const cx = (vw * 0.5 + bottle.x * unitPx) * dpr;
+        const cy = (vh * 0.5 - bottle.y * unitPx) * dpr; // WebGL bottom-up!
+        const capExtra = bottle.cap * 1.15;
+        const padX = sPx * 1.95;
+        const padBot = sPx * 2.05;
+        const padTop = sPx * (1.85 + capExtra);
+
+        const x0 = clamp(Math.floor(cx - padX), 0, canvas.width);
+        const y0 = clamp(Math.floor(cy - padBot), 0, canvas.height);
+        const x1 = clamp(Math.ceil(cx + padX), 0, canvas.width);
+        const y1 = clamp(Math.ceil(cy + padTop), 0, canvas.height);
+        return [x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0)];
+      }
+
+      function renderBottleSamples(samplesToDraw) {
+        if (!gl || !glState || !webglReady) return;
+        const dpr = canvas.width / Math.max(1, vw);
+        const sPx = bottle.s * unitPx * bottle.scaleMul * dpr;
+        const cx = (vw * 0.5 + bottle.x * unitPx) * dpr;
+        const cy = (vh * 0.5 - bottle.y * unitPx) * dpr;
+
+        // Cap choreography: rises first, then tips once 30% open
+        const liftAmt = clamp(bottle.cap / 0.30, 0, 1);
+        const tipAmt = clamp((bottle.cap - 0.30) / 0.70, 0, 1);
+        const capLift = 0.80 * (0.45 * liftAmt + 0.55 * bottle.cap);
+        const capTilt = -0.22 * tipAmt;
+        const capPitch = 0.30 * tipAmt;
+        const capShift = -0.05 * tipAmt;
+
+        // Disc behind bottle in section 4
+        const discFactor = (currentSection === 3 && !trans) ? 1 : (trans && trans.to === 3 ? 0.5 : 0);
+        const discCx = (isUpright ? vw * 0.5 : vw * 0.5 + 294 * unitPx) * dpr;
+        const discCy = (isUpright ? vh * 0.5 + 128 * unitPx : vh * 0.5 - 14 * unitPx) * dpr;
+        const discR = (isUpright ? 165 * unitPx : 328 * unitPx) * dpr;
+
+        const [sx, sy, sw, sh] = computeScissorPx();
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, glState.fbo);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+
+        if (glState.sampleCount === 0) {
+          gl.disable(gl.SCISSOR_TEST);
+          gl.disable(gl.BLEND);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+        }
+
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(sx, sy, sw, sh);
+
+        gl.useProgram(glState.progBottle);
+        gl.bindVertexArray(glState.vao);
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, glState.labelTex);
+
+        const u = glState.uniforms;
+        gl.uniform2f(u.uRes, canvas.width, canvas.height);
+        gl.uniform2f(u.uBottleCenter, cx, cy);
+        gl.uniform1f(u.uBottleScale, sPx);
+        gl.uniform1f(u.uRoll, bottle.roll);
+        gl.uniform1f(u.uYaw, bottle.yaw + bottle.spin);
+        gl.uniform1f(u.uCapLift, capLift);
+        gl.uniform1f(u.uCapTilt, capTilt);
+        gl.uniform1f(u.uCapPitch, capPitch);
+        gl.uniform1f(u.uCapShift, capShift);
+        gl.uniform1f(u.uNight, nightVal);
+        gl.uniform1f(u.uDiscFactor, discFactor);
+        gl.uniform2f(u.uDiscCenter, discCx, discCy);
+        gl.uniform1f(u.uDiscRadius, discR);
+        gl.uniform1i(u.uLabelTex, 0);
+
+        // Running average blending into accumulation texture
+        gl.enable(gl.BLEND);
+        for (let k = 0; k < samplesToDraw; k++) {
+          const n = glState.sampleCount + 1;
+          const jx = halton(n, 2) - 0.5;
+          const jy = halton(n, 3) - 0.5;
+          const weight = 1.0 / n;
+          gl.blendColor(0, 0, 0, weight);
+          gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+          gl.uniform2f(u.uJitter, jx, jy);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          glState.sampleCount = n;
+        }
+
+        // Blit accumulated image to screen canvas
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.disable(gl.SCISSOR_TEST);
+        gl.disable(gl.BLEND);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(sx, sy, sw, sh);
+        gl.useProgram(glState.progBlit);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, glState.accumTex);
+        gl.uniform1i(glState.blitUniforms.uAccumTex, 0);
+        gl.uniform1f(glState.blitUniforms.uOpacity, 1.0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.disable(gl.SCISSOR_TEST);
+      }
+
+      // ==================== MAIN RENDER LOOP ====================
+      let rafId = 0;
+      let prevFrameStart = performance.now();
+
+      function requestRenderReset() {
+        if (glState) glState.sampleCount = 0;
+        wakeLoop();
+      }
+
+      function wakeLoop() {
+        if (!rafId) {
+          prevFrameStart = performance.now();
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      function tick(now) {
+        rafId = 0;
+        const dt = Math.min(50, Math.max(1, now - prevFrameStart));
+        prevFrameStart = now;
+
+        let isMoving = false;
+
+        // Check shader compilation if still pending
+        if (glState && !shaderCompiled) {
+          checkCompile();
+        }
+
+        // Night transition (310ms smoothstep)
+        if (nightAnim) {
+          const p = clamp((now - nightAnim.start) / nightAnim.dur, 0, 1);
+          const s = p * p * (3 - 2 * p);
+          applyNightVisuals(lerp(nightAnim.from, nightAnim.to, s));
+          isMoving = true;
+          if (p >= 1) nightAnim = null;
+        }
+
+        // Intro entrance animation
+        if (intro && intro.active) {
+          const elapsed = now - intro.start;
+          // Bottle fades in over 0.35s
+          const fadeP = clamp(elapsed / 350, 0, 1);
+          bottle.opacity = fadeP;
+          canvas.style.opacity = fadeP.toFixed(4);
+
+          // Turns from -0.7 rad to 0 & grows 94% -> 100% over 1.5s
+          const moveP = clamp(elapsed / 1500, 0, 1);
+          const em = easeMain(moveP);
+          bottle.spin = lerp(-0.7, 0, em);
+          bottle.scaleMul = lerp(0.94, 1.0, em);
+
+          // First section content + chrome arrive over 0.85..1.40s
+          const inP = clamp((elapsed - 200) / 550, 0, 1);
+          const inEase = quadOut(inP);
+          sections[0].style.opacity = inEase.toFixed(4);
+          sections[0].style.transform = `translate3d(0, ${(1 - inEase) * 2.2}vh, 0)`;
+          chromeEl.style.opacity = inEase.toFixed(4);
+
+          isMoving = true;
+          if (moveP >= 1 && inP >= 1) {
+            intro.active = false;
+            bottle.opacity = 1;
+            bottle.spin = 0;
+            bottle.scaleMul = 1;
+            canvas.style.opacity = "1";
+            sections[0].style.opacity = "1";
+            sections[0].style.transform = "translate3d(0, 0, 0)";
+            chromeEl.style.opacity = "1";
+          }
+        }
+
+        // Section transition (1.5s single clock)
+        if (trans) {
+          const elapsed = now - trans.start;
+          const p = clamp(elapsed / trans.dur, 0, 1);
+          const em = easeMain(p);
+
+          bottle.x = lerp(trans.fromPose.x, trans.toPose.x, em);
+          bottle.y = lerp(trans.fromPose.y, trans.toPose.y, em);
+          bottle.s = lerp(trans.fromPose.s, trans.toPose.s, em);
+          bottle.roll = lerp(trans.fromPose.roll, trans.toPose.roll, em);
+          bottle.yaw = lerp(trans.fromPose.yaw, trans.toPose.yaw, em);
+          bottle.float = lerp(trans.fromPose.float, trans.toPose.float, em);
+          bottle.spin = lerp(trans.spinFrom, trans.spinTo, em);
+
+          // Cap timing: entering s3 14%..94%, leaving s3 3%..63%
+          if (trans.to === 2) {
+            const cp = clamp((p - 0.14) / (0.94 - 0.14), 0, 1);
+            bottle.cap = easeCap(cp);
+          } else if (trans.from === 2) {
+            const cp = clamp((p - 0.03) / (0.63 - 0.03), 0, 1);
+            bottle.cap = 1.0 - easeCap(cp);
+          } else {
+            bottle.cap = trans.capTo;
+          }
+
+          // Old content: 0 to 0.42s fade out with smoothstep & drift 4.5vh
+          if (elapsed <= 420) {
+            const op = smoothstep(0, 420, elapsed);
+            sections[trans.from].style.opacity = (1 - op).toFixed(4);
+            sections[trans.from].style.transform = `translate3d(0, ${-trans.dir * op * 4.5}vh, 0)`;
+          } else {
+            sections[trans.from].style.opacity = "0";
+          }
+
+          // Nav underline & next label flip at 0.65s
+          if (!trans.uiSwitched && elapsed >= 650) {
+            trans.uiSwitched = true;
+            updateNavAndNextUI(trans.to);
+          }
+
+          // Leaving section 4 at night: fade night bg 0.45s..0.85s
+          if (trans.leavingNight) {
+            if (elapsed >= 450 && elapsed <= 850) {
+              const np = smoothstep(450, 850, elapsed);
+              applyNightVisuals(lerp(trans.nightStartVal, 0, np));
+            } else if (elapsed > 850) {
+              applyNightVisuals(0);
+            }
+          }
+
+          // New content: 0.85s to 1.40s quadratic ease-out & 2.2vh travel
+          if (elapsed >= 850) {
+            const ip = clamp((elapsed - 850) / 550, 0, 1);
+            const ie = quadOut(ip);
+            sections[trans.to].style.opacity = ie.toFixed(4);
+            sections[trans.to].style.transform = `translate3d(0, ${trans.dir * (1 - ie) * 2.2}vh, 0)`;
+          } else {
+            sections[trans.to].style.opacity = "0";
+          }
+
+          isMoving = true;
+          if (p >= 1) {
+            const landed = trans.to;
+            bottle.x = trans.toPose.x;
+            bottle.y = trans.toPose.y;
+            bottle.s = trans.toPose.s;
+            bottle.roll = trans.toPose.roll;
+            bottle.yaw = trans.toPose.yaw;
+            bottle.float = trans.toPose.float;
+            bottle.cap = trans.toPose.capOpen;
+            bottle.spin = 0;
+            sections[landed].style.opacity = "1";
+            sections[landed].style.transform = "translate3d(0, 0, 0)";
+            if (!trans.uiSwitched) updateNavAndNextUI(landed);
+            trans = null;
+            if (landed === 3) {
+              applyNightVisuals(0);
+              scheduleAutoNight();
+            }
+          }
+        }
+
+        // "Turn it yourself" smooth 2.2s full turn
+        if (selfTurn) {
+          const p = clamp((now - selfTurn.start) / selfTurn.dur, 0, 1);
+          bottle.spin = lerp(selfTurn.fromSpin, selfTurn.toSpin, easeMain(p));
+          isMoving = true;
+          if (p >= 1) {
+            bottle.spin = wrapAngle(selfTurn.toSpin);
+            selfTurn = null;
+          }
+        }
+
+        // Drag inertia decay (~260ms)
+        if (inertiaActive) {
+          const idt = Math.min(50, Math.max(1, now - inertiaLastTime));
+          inertiaLastTime = now;
+          bottle.spin += dragVel * idt;
+          dragVel *= Math.exp(-idt / 95);
+          isMoving = true;
+          if (Math.abs(dragVel) < 0.00004) {
+            dragVel = 0;
+            inertiaActive = false;
+          }
+        }
+
+        if (dragging) isMoving = true;
+
+        // Render WebGL2 bottle
+        if (webglReady && glState) {
+          if (isMoving) glState.sampleCount = 0;
+          const maxSamples = 24;
+          if (glState.sampleCount < maxSamples) {
+            const drawStart = performance.now();
+            const samples = isMoving ? (glState.lastFrameMs > 21 ? 1 : 2) : (glState.lastFrameMs > 21 ? 1 : 2);
+            const remaining = Math.min(samples, maxSamples - glState.sampleCount);
+            renderBottleSamples(remaining);
+            const drawMs = performance.now() - drawStart;
+            glState.lastFrameMs = glState.lastFrameMs * 0.7 + Math.max(drawMs, dt * 0.35) * 0.3;
+          }
+        }
+
+        // Stop loop completely at rest once 24 samples are accumulated
+        const needMoreSamples = webglReady && glState && glState.sampleCount < 24;
+        if (isMoving || needMoreSamples || (glState && !shaderCompiled)) {
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      // ==================== RESIZE ====================
+      let resizeTimer = 0;
+      window.addEventListener("resize", () => {
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          const prevUpright = isUpright;
+          resizeCanvas();
+          if (prevUpright !== isUpright && !trans) {
+            const pose = getTargetPose(currentSection);
+            bottle.x = pose.x;
+            bottle.y = pose.y;
+            bottle.s = pose.s;
+            bottle.roll = pose.roll;
+            bottle.yaw = pose.yaw;
+            bottle.float = pose.float;
+          }
+          requestRenderReset();
+        }, 60);
+      });
+
+      // ==================== LOAD SEQUENCE ====================
+      initWebGL();
+      setSectionAria(0);
+      updateNavAndNextUI(0);
+      applyNightVisuals(0);
+
+      function waitFonts() {
+        if (document.fonts && document.fonts.ready) {
+          return Promise.race([
+            document.fonts.ready,
+            new Promise((r) => setTimeout(r, 2500))
+          ]);
+        }
+        return Promise.resolve();
+      }
+
+      function waitFlowers() {
+        return new Promise((resolve) => {
+          let done = false;
+          const finish = () => { if (!done) { done = true; resolve(); } };
+          const img = new Image();
+          img.onload = finish;
+          img.onerror = finish;
+          img.src = FLOWER_URL;
+          setTimeout(finish, 2500);
+        });
+      }
+
+      function waitShader() {
+        if (!glState) return Promise.resolve();
+        return new Promise((resolve) => {
+          const start = performance.now();
+          function poll() {
+            if (checkCompile() || performance.now() - start > 3000) {
+              resolve();
+              return;
+            }
+            requestAnimationFrame(poll);
+          }
+          poll();
+        });
+      }
+
+      Promise.all([waitFonts(), waitFlowers(), waitShader()]).then(() => {
+        if (webglReady) uploadLabelTexture();
+
+        if (reducedMotion) {
+          bottle.opacity = 1;
+          bottle.spin = 0;
+          bottle.scaleMul = 1;
+          canvas.style.opacity = "1";
+          sections[0].style.opacity = "1";
+          sections[0].style.transform = "translate3d(0, 0, 0)";
+          chromeEl.style.opacity = "1";
+          requestRenderReset();
+        } else {
+          intro = { start: performance.now(), active: true };
+          requestRenderReset();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

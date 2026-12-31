@@ -7,7 +7,7 @@
 <meta name="description" content="Sites para pizzaria, restaurante, loja, barbearia, academia e clínica. Toque em um projeto e use de verdade."><link rel="canonical" href="https://guilhermesgl.github.io/sites/"><meta name="theme-color" content="#020304">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:url" content="https://guilhermesgl.github.io/sites/"><meta property="og:title" content="Guilherme | Sites para o seu negócio"><meta property="og:description" content="Sites para pizzaria, restaurante, loja, barbearia, academia e clínica. Toque em um projeto e use de verdade."><meta property="og:image" content="https://guilhermesgl.github.io/sites/f/inicio.jpg">
 <script>/* endereços antigos, como /sites/#fiovivo, vão para a página do cliente */
-{const i=location.hash.slice(1).split('/')[0];if(["lenha-boa", "equilibry", "fiovivo", "ferro-candango", "harlow", "bruma", "acai-brisa", "seul-brasa", "orvante", "dsouto", "max-burguer", "copperline"].includes(i))location.replace(i+'/'+location.hash)}</script>
+{const i=location.hash.slice(1).split('/')[0];if(["lenha-boa", "equilibry", "fiovivo", "ferro-candango", "harlow", "bruma", "acai-brisa", "seul-brasa", "orvante", "dsouto", "max-burguer", "copperline", "maison", "oat-ember", "isolvie", "orvel"].includes(i))location.replace(i+'/'+location.hash)}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307070d'/%3E%3Crect x='5' y='8' width='17' height='14' rx='2' fill='none' stroke='%23c9a227' stroke-width='2'/%3E%3Crect x='18' y='13' width='9' height='13' rx='2' fill='%2307070d' stroke='%23e4c766' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preload" href="u/h.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="u/m.woff2" as="font" type="font/woff2" crossorigin>
@@ -217,7 +217,10 @@ const CLIENTES=[
  {"id": "maison", "nome": "Maison", "ramo": "Lojas de sapatos", "fundo": "#14110d", "tinta": "#e3c27a", "versoes": [{"arq": "maison", "nivel": "Interativo", "nome": "Interativo", "frase": "Sapatos de salto em vitrine de galeria: a cada modelo, a luz, as cores e o nome da tela mudam juntos.", "link": "s/maison/index.html"}]},
  {"id": "dsouto", "nome": "DSouto", "ramo": "Barbearias", "fundo": "#ff5a1f", "tinta": "#14110f", "versoes": [{"arq": "dsouto-premium", "nivel": "Imersivo", "nome": "Imersivo", "frase": "Ao rolar, o cliente entra na barbearia e depois monta a comanda. Proposta não oficial: dados a confirmar.", "link": "s/dsouto-premium/index.html"}, {"arq": "dsouto-urbana", "nivel": "Interativo", "nome": "Interativo", "frase": "Letras grandes, cor forte e o cliente aponta o corte que quer. Proposta não oficial: dados a confirmar.", "link": "s/dsouto-urbana/index.html"}, {"arq": "dsouto-clara", "nivel": "Essencial", "nome": "Essencial", "frase": "Calma e luz natural: escolhe o serviço e pede o horário. Proposta não oficial: dados a confirmar.", "link": "s/dsouto-clara/index.html"}]},
  {"id": "max-burguer", "nome": "Max Burguer", "ramo": "Pizzarias", "fundo": "#b81d18", "tinta": "#fff3df", "versoes": [{"arq": "max-burguer-premium", "nivel": "Imersivo", "nome": "Imersivo", "frase": "A pizza é montada na tela, camada por camada. Demonstração: preços e dados a confirmar.", "link": "s/max-burguer-premium/index.html"}, {"arq": "max-burguer-simples", "nivel": "Interativo", "nome": "Interativo", "frase": "Fotos grandes, cardápio completo e carrinho. Demonstração: preços e dados a confirmar.", "link": "s/max-burguer-simples/index.html"}]},
- {"id": "copperline", "nome": "Copperline Academia", "ramo": "Academias", "fundo": "#e8b48a", "tinta": "#2a1206", "versoes": [{"arq": "copperline", "nivel": "Imersivo", "nome": "Imersivo", "frase": "Um passeio pelo salão, da entrada até os planos, conforme a pessoa rola.", "link": "s/copperline/index.html"}]}
+ {"id": "copperline", "nome": "Copperline Academia", "ramo": "Academias", "fundo": "#e8b48a", "tinta": "#2a1206", "versoes": [{"arq": "copperline", "nivel": "Imersivo", "nome": "Imersivo", "frase": "Um passeio pelo salão, da entrada até os planos, conforme a pessoa rola.", "link": "s/copperline/index.html"}]},
+ {"id": "oat-ember", "nome": "Oat & Ember", "ramo": "Cafeterias", "fundo": "#3e2b1f", "tinta": "#f2ece4", "versoes": [{"arq": "oat-ember", "nivel": "Imersivo", "nome": "Imersivo", "frase": "O café cai em espiral conforme a pessoa rola, e os pacotes giram em 3D para escolher a origem.", "link": "s/oat-ember/index.html"}]},
+ {"id": "isolvie", "nome": "Isolvie", "ramo": "Perfumarias", "fundo": "#5e0b26", "tinta": "#f6ead9", "versoes": [{"arq": "isolvie", "nivel": "Imersivo", "nome": "Imersivo", "frase": "Um frasco de vidro em 3D que a pessoa gira, abre e vê passar do dia para a noite.", "link": "s/isolvie/index.html"}]},
+ {"id": "orvel", "nome": "Orvel", "ramo": "Perfumarias", "fundo": "#e6d0c8", "tinta": "#241b15", "versoes": [{"arq": "orvel", "nivel": "Interativo", "nome": "Interativo", "frase": "Doze perfumes em vitrine oval: cada frasco vira e mostra do que é feito.", "link": "s/orvel/index.html"}]}
 ];
 /* grupos da página inicial; em cada um, o primeiro projeto é a capa. cor: a luz do espaço quando o grupo chega */
 const GRUPOS=[
@@ -225,8 +228,10 @@ const GRUPOS=[
  {nome:'Fisioterapia',cor:'#7f9a3c',ordem:['equilibry-corpo','equilibry-atlas','equilibry-premium','equilibry-casa-clara','equilibry-intermediaria','equilibry-simples']},
  {nome:'Barbearias',cor:'#b8602a',ordem:['harlow','dsouto-premium','dsouto-urbana','dsouto-clara']},
  {nome:'Restaurantes e bares',cor:'#c22a1e',ordem:['bruma','seul-brasa']},
+ {nome:'Cafeterias',cor:'#b06a2c',ordem:['oat-ember']},
  {nome:'Lojas de roupas',cor:'#d0705c',ordem:['fiovivo','orvante']},
  {nome:'Lojas de sapatos',cor:'#b98a35',ordem:['maison']},
+ {nome:'Perfumarias',cor:'#a3224f',ordem:['isolvie','orvel']},
  {nome:'Academias',cor:'#2f6bea',ordem:['ferro-candango','copperline']},
  {nome:'Açaí e sobremesas',cor:'#c03a7c',ordem:['acai-brisa']}
 ];
