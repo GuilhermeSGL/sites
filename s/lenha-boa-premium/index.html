@@ -11,7 +11,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(../../m/ad1dc7c7a61fbc.woff2) format('woff2');
+  src: url(../../m/a077.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
@@ -20,7 +20,7 @@
   font-weight: 400;
   font-stretch: 100%;
   font-display: swap;
-  src: url(../../m/fa41c43a3d8e68.woff2) format('woff2');
+  src: url(../../m/a117.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
@@ -29,7 +29,7 @@
   font-weight: 500;
   font-stretch: 100%;
   font-display: swap;
-  src: url(../../m/fa41c43a3d8e68.woff2) format('woff2');
+  src: url(../../m/a117.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
@@ -38,7 +38,7 @@
   font-weight: 600;
   font-stretch: 100%;
   font-display: swap;
-  src: url(../../m/fa41c43a3d8e68.woff2) format('woff2');
+  src: url(../../m/a117.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
@@ -47,7 +47,7 @@
   font-weight: 700;
   font-stretch: 100%;
   font-display: swap;
-  src: url(../../m/fa41c43a3d8e68.woff2) format('woff2');
+  src: url(../../m/a117.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 </style>
@@ -152,16 +152,16 @@ footer{background:var(--tomate);padding-block:34px;display:flex;flex-wrap:wrap;g
 <header class="rolo" id="rolo"><div class="palco" id="palco">
  <div class="topo"><a class="marca f" href="#">Lenha Boa</a><nav aria-label="Principal"><a href="#forno">O forno</a><a href="#reserva">Meia a meia</a><a href="#chegar">Chegar</a></nav></div>
  <div id="nome" class="f" aria-hidden="true"></div>
- <div class="servico"><div class="gira" id="gira"><canvas id="prato" width="1400" height="1400" role="img"></canvas></div><div class="vapor" id="vapor" aria-hidden="true"></div></div>
+ <div class="servico"><div class="gira" id="gira"><canvas id="prato" width="1400" height="1400" data-lado role="img"></canvas></div><div class="vapor" id="vapor" aria-hidden="true"></div></div>
  <div id="soltos" aria-hidden="true"></div>
  <div class="fala"><h1>Meia a meia, sem briga.</h1><p>Pizza no forno a lenha, para comer aqui, retirar ou receber em casa.</p><a class="botao" href="#reserva">Montar meia a meia</a><span id="agora"></span></div>
  <div class="minis" id="lista" role="group" aria-label="Pratos"></div>
  <div class="preco" aria-live="polite"><span id="pn"></span><strong id="pp"></strong></div>
 </div></header>
 <main>
-<section class="forno" id="forno"><div class="boca"><img src="../../m/cb3906cee045c0.webp" width="1500" height="1000" alt="Forno a lenha aceso, com uma pizza margherita assando na pedra"><i aria-hidden="true"></i></div>
+<section class="forno" id="forno"><div class="boca"><img src="../../m/a089.webp" width="1500" height="1000" alt="Forno a lenha aceso, com uma pizza margherita assando na pedra"><i aria-hidden="true"></i></div>
  <div class="pad"><h2>Forno a lenha de verdade.</h2><p>A borda cresce, ganha as pintas tostadas do fogo e a pizza sai com o queijo borbulhando.</p></div></section>
-<section class="reserva pad" id="reserva"><div class="junta"><div class="roda"><canvas id="mm" width="1400" height="1400" role="img"></canvas></div>
+<section class="reserva pad" id="reserva"><div class="junta"><div class="roda"><canvas id="mm" width="1400" height="1400" data-lado role="img"></canvas></div>
  <div><h2>Cada um escolhe a sua metade.</h2>
  <fieldset><legend>Primeira metade</legend><div class="ops" id="ma"></div></fieldset>
  <fieldset><legend>Segunda metade</legend><div class="ops" id="mb"></div></fieldset>
@@ -176,9 +176,9 @@ footer{background:var(--tomate);padding-block:34px;display:flex;flex-wrap:wrap;g
 const $=i=>document.getElementById(i),T=Math.PI*2;
 let s=7;const r=(a=1,b)=>{s=(s*16807)%2147483647;const v=s/2147483647;return b===undefined?v*a:a+v*(b-a)};
 const pick=a=>a[Math.floor(r(a.length))];
-const FOTOS=["../../m/6f7bba77626a98.webp","../../m/15f3bccf82e7fa.webp","../../m/ccac97098329a1.webp","../../m/0d8c6ea4172253.webp","../../m/2bc6434a3cc243.webp"];
+const FOTOS=["../../m/a053.webp","../../m/a009.webp","../../m/a091.webp","../../m/a004.webp","../../m/a024.webp"];
 // fotos
-const LADO=1400,abreFoto=async u=>{const im=new Image;im.src=u;await im.decode();return im};
+document.querySelectorAll("[data-lado]").forEach(c=>c.width=c.height=innerWidth*(devicePixelRatio||1)>2100?1400:innerWidth<800?900:1100);const LADO=innerWidth*(devicePixelRatio||1)>2100?1400:innerWidth<800?900:1100,abreFoto=async u=>{const im=new Image;im.src=u;await im.decode();return im};
 const fotos=await Promise.all(FOTOS.map(abreFoto));
 function poe(g,im,x=0,w=LADO){g.save();g.shadowColor='rgba(20,5,0,.5)';g.shadowBlur=44;g.shadowOffsetX=14;g.shadowOffsetY=26;g.drawImage(im,0,0,LADO,LADO);g.restore()}
 function meia(cv,a,b){const c=document.createElement('canvas');c.width=c.height=LADO;const h=c.getContext('2d'),m=LADO/2;
@@ -193,7 +193,7 @@ const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function faz(i){if(cache[i])return cache[i];const c=document.createElement('canvas');c.width=c.height=LADO;poe(c.getContext('2d'),fotos[i]);return cache[i]=c}
 function pinta(i){const g=cv.getContext('2d');g.clearRect(0,0,LADO,LADO);g.drawImage(faz(i),0,0);cv.setAttribute('aria-label','Foto ilustrativa: '+pratos[i][0]+' servido, visto de cima')}
 // ingredientes soltos
-const soltas={f:await abreFoto("../../m/635fc0f2c0174e.webp"),t:await abreFoto("../../m/4a9b2261717fa5.webp"),q:await abreFoto("../../m/9c0d788092581c.webp"),a:await abreFoto("../../m/81d49cc31458d6.webp"),o:await abreFoto("../../m/e7ec1b41eaefda.webp"),m:await abreFoto("../../m/9eff2deadc2a1e.webp")};
+const soltas={f:await abreFoto("../../m/a046.webp"),t:await abreFoto("../../m/a038.webp"),q:await abreFoto("../../m/a071.webp"),a:await abreFoto("../../m/a066.webp"),o:await abreFoto("../../m/a106.webp"),m:await abreFoto("../../m/a073.webp")};
 const px=[[21,37,9,1.2],[79,30,7,.8],[31,55,6,1.7],[70.5,82,10,2.2],[31,17,5,.6],[66,16,6,1]];
 const kit=['ftqfft','oaoqao','aooqta','qfqqqf','mmmmmm'];
 s=77;const solto=px.map((p,i)=>{const d=document.createElement('canvas');d.className='solto';d.width=d.height=360;d.style.cssText=`left:${p[0]}%;top:${p[1]}%;width:max(${p[2]}vw,${p[2]*7}px)`;$('soltos').append(d);return{d,z:p[3],f:r(T),g:r(-30,30),x:p[0],v:0,e:0}});
@@ -233,4 +233,12 @@ let desenho='';function monta(){const n=pratos.map(p=>p[0]);chips('ma',n,ma,i=>m
 $('envia').onclick=()=>$('aviso').textContent='Demonstração: no site real, o WhatsApp abre com este pedido pronto.';monta();
 $('semana').innerHTML=[1,2,3,4,5,6,0].map(x=>`<span class="${abre.includes(x)?'':'nao'} ${x===hj?'hoje':''}" title="${abre.includes(x)?'Aberto':'Fechado'}">${dias[x].slice(0,3)}</span>`).join('');
 })();
-</script></body></html>
+</script><style>
+.roda canvas{will-change:transform}
+@media(min-width:821px){.reserva{background:linear-gradient(90deg,#fbeed8 40%,#fff 40%)!important}}
+@media(max-width:820px){.reserva{padding-top:0!important;background:linear-gradient(var(--tomate) 0 46vw,#fff 46vw)!important}.junta{gap:14px!important}.roda{margin:14px -2vw 0!important}.junta h2{margin-bottom:20px!important}.junta fieldset{margin-bottom:16px!important}.ops{gap:7px!important}.ops button{min-height:44px;padding:0 15px;font-size:15.5px}
+.forno div{padding-block:40px 26px!important}.forno .boca{min-height:68vw!important}.chega{padding-block:46px!important;gap:26px!important}}
+@media(max-width:820px){.palco{--d:min(122vw,54svh)!important}.palco .servico{top:39%!important}.palco .minis{bottom:262px!important}}
+@media(max-width:820px) and (max-height:740px){.palco{--d:min(108vw,50svh)!important}.palco .minis{bottom:196px!important}}
+@media(max-width:820px){.pano{height:98vw!important;margin-top:18px!important}#prato{width:min(108%,680px)!important}}
+</style><script>{const m=document.getElementById('mm'),c=matchMedia('(prefers-reduced-motion:reduce)').matches;let a=0,q=0;if(m&&!c){const f=()=>{q=0;const b=m.parentNode.getBoundingClientRect();if(b.bottom<-200||b.top>innerHeight+200)return;const v=(b.top+b.height/2-innerHeight/2)*-.05;a+=(v-a)*.09;m.style.rotate=a.toFixed(2)+'deg';if(Math.abs(v-a)>.02)q=requestAnimationFrame(f)};addEventListener('scroll',()=>q=q||requestAnimationFrame(f),{passive:true});f()}}</script></body></html>

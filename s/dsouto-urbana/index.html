@@ -5,9 +5,9 @@
 <meta name="robots" content="noindex">
 <meta name="claude:search" content="Protótipo de site de barbearia com visual de rua, em preto, concreto e laranja. Uma máquina raspa a tela e revela o título. O visitante escolhe o serviço e o corte e pede horário.">
 <style>
-@font-face{font-family:Anton;src:url(../../m/d338c88877c518.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Barlow;src:url(../../m/f1615be4b4dacc.woff2) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Barlow;src:url(../../m/e942293a09b866.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Anton;src:url(../../m/a093.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Barlow;src:url(../../m/a111.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Barlow;src:url(../../m/a107.woff2) format('woff2');font-weight:600;font-display:swap}
 :root{--p:#121110;--l:#ff5c1c;--c:#d3cfc7;--g:clamp(18px,3.4vw,52px);--e:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;margin:0;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:64px;color-scheme:dark;background:var(--p)}
 body{font:400 18px/1.5 Barlow,Arial,sans-serif;background:var(--p);color:#f3f0ea;overflow-x:clip;padding-bottom:76px}
@@ -60,7 +60,7 @@ dialog{margin:auto;border:0;background:#fff;color:var(--p);padding:28px;width:mi
 <div class="topo" id="topo"><div class="raspa" id="raspa"><h1><span>Estilo</span><span>não se</span><span>improvisa.</span></h1><canvas id="pelo" aria-hidden="true"></canvas>
 <svg id="maq" viewBox="0 0 96 210" aria-hidden="true"><path d="M8 22h80l-6 26H14z" fill="#d9dadb"/><path d="M8 22V8h6v10h6V8h6v10h6V8h6v10h6V8h6v10h6V8h6v10h6V8h6v10h6V8h6v14z" fill="#f5f5f5"/><path d="M14 48h68l8 34-8 92q-3 30-34 30t-34-30L6 82z" fill="#1b1a19"/><path d="M14 48h68l3 12H11z" fill="#8f9194"/><rect x="41" y="92" width="14" height="40" rx="7" fill="#ff5c1c"/><path d="M20 82l6 88" stroke="#4a4845" stroke-width="4" stroke-linecap="round"/></svg>
 <p class="dica" id="dica">Passe a máquina</p></div>
-<figure><img src="../../m/930d8c9b449985.webp" alt="Barbeiro de luvas pretas faz o degradê de um cliente com a máquina"></figure></div>
+<figure><img src="../../m/a069.webp" alt="Barbeiro de luvas pretas faz o degradê de um cliente com a máquina"></figure></div>
 <main>
 <section class="serv" id="servicos"><h2>O que vai ser?</h2>
 <button class="linha" data-s="Corte"><span class="an">Corte</span><span>Degradê, tesoura ou máquina, do jeito que você usa.</span><i>Escolher</i></button>
@@ -74,7 +74,7 @@ dialog{margin:auto;border:0;background:#fff;color:var(--p);padding:28px;width:mi
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Mensagem pronta</h2><p>No site publicado, este botão abre o WhatsApp da barbearia com o texto abaixo. Nesta demonstração, nada foi enviado.</p><blockquote id="msg"></blockquote><button class="b" id="fechar">Voltar</button></dialog>
 
 <script>
-const CORTES=[['Degradê baixo','../../m/1894bd014e024e.webp'],['Cachos com degradê','../../m/daa18cf2a01b16.webp'],['Para trás com barba','../../m/cdd0659e4d826a.webp'],['Volume natural','../../m/af292b5e0b10ab.webp']];
+const CORTES=[['Degradê baixo','../../m/a011.webp'],['Cachos com degradê','../../m/a101.webp'],['Para trás com barba','../../m/a092.webp'],['Volume natural','../../m/a078.webp']];
 /* pedido pelo WhatsApp, comum às versões */
 const DEMO=true, TEL='';           // DEMO=false: o botão passa a abrir o WhatsApp de verdade
 const pedido={servico:'',estilo:''};

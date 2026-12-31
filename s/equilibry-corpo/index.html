@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Equilibry: proposta de site, não oficial</title><meta name="description" content="Fisioterapia no Gama: da consulta à anatomia, a câmera se aproxima conforme você rola. Proposta de site, não oficial."><meta property="og:description" content="Fisioterapia no Gama: da consulta à anatomia, a câmera se aproxima conforme você rola. Proposta de site, não oficial.">
+<link rel="preload" as="image" href="consulta.webp">
+<style>
+@font-face{font-family:N;src:url(n.woff2);font-weight:200 800;font-display:swap}@font-face{font-family:F;src:url(f.woff2);font-weight:300 900;font-display:swap}
+:root{--linho:#f8f0e5;--tinta:#1f2a18;--mata:#2c351f;--oliva:#5a6430;--argila:#a94f2d;--mel:#d08a4a;--c:cubic-bezier(.2,.75,.2,1)}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;background:#14100c}body{margin:0;background:var(--linho);color:var(--tinta);font:18px/1.5 F,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,.lg{letter-spacing:-.025em;text-wrap:balance}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--mel);outline-offset:3px}
+.m{padding-inline:max(20px,5vw)}.b{display:inline-flex;align-items:center;gap:16px;min-height:58px;padding:0 28px;border:0;border-radius:13px;background:var(--argila);color:#fff;font-weight:600;font-size:20px;white-space:nowrap;transition:background .3s}.b:hover{background:#8f4022}.b i{font-style:normal;transition:transform .5s var(--c)}.b:hover i{transform:translate(4px,-2px)}
+.rs{display:block;width:62px;height:3px;background:var(--mel);margin-top:22px}
+.lg{font:400 41px/1 N,Georgia,serif;letter-spacing:-.035em}.lg svg{display:block;width:2.4em;margin:1px 0 0 .75em}
+/* história conduzida pela rolagem */
+#hist{height:560vh;position:relative}#palco{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#17110d}
+#palco>img,.osso,.osso img{position:absolute;max-width:none}.cama{left:0;top:0;transform-origin:0 0;will-change:transform}
+#consulta{left:0;top:0;transform-origin:0 0;will-change:transform,opacity}
+.quadro{position:absolute;left:50%;top:50%;will-change:transform}.quadro img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#pele,#osso{will-change:opacity}#osso{--r:110%;-webkit-mask-image:linear-gradient(90deg,#0000 calc(var(--r) - 7%),#000 calc(var(--r) + 7%));mask-image:linear-gradient(90deg,#0000 calc(var(--r) - 7%),#000 calc(var(--r) + 7%))}
+#costas #esp{position:absolute;left:51.12%;right:auto;width:18.61%;top:0;height:100%;--v:-12%;-webkit-mask-image:linear-gradient(#000 calc(var(--v) - 6%),#0000 calc(var(--v) + 6%));mask-image:linear-gradient(#000 calc(var(--v) - 6%),#0000 calc(var(--v) + 6%))}
+#fio{position:absolute;top:0;bottom:0;width:26vw;margin-left:-13vw;background:radial-gradient(ellipse 50% 60%,#ffd9a63d,#ffd9a600 70%);will-change:transform;opacity:0}
+#veu{position:absolute;inset:0;background:linear-gradient(90deg,#120d09d9,#120d0900 52%),linear-gradient(0deg,#120d09b8,#120d0900 34%);opacity:0}
+#lado{position:absolute;right:0;top:0;bottom:0;width:42%;background:var(--linho);will-change:transform;padding:clamp(130px,23vh,240px) 4vw 0 max(32px,3.4vw)}
+#lado h1{font:700 clamp(40px,4.7vw,86px)/1.02 F,sans-serif;letter-spacing:-.045em}#lado p{font-size:clamp(20px,1.9vw,32px);line-height:1.25;margin:22px 0 32px}
+#onda{position:absolute;left:0;right:0;bottom:11vh;width:100%;height:20vh;overflow:visible}
+#cinta{position:absolute;left:0;right:0;bottom:0;height:74px;background:var(--oliva);color:#fff;display:flex;justify-content:space-evenly;align-items:center;gap:20px;font-weight:500;will-change:transform}#cinta span{display:flex;align-items:center;gap:12px}#cinta svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fala{position:absolute;left:max(20px,5vw);bottom:11vh;color:#f8f0e5;opacity:0;visibility:hidden;will-change:transform,opacity}.fala h2{font:400 clamp(48px,6.4vw,118px)/.98 N,serif}.fala .b{margin-top:32px}#f3{bottom:auto;top:30vh}
+header{position:fixed;z-index:9;left:0;right:0;top:0;height:86px;display:flex;align-items:center;justify-content:space-between;gap:20px;transition:color .5s,transform .6s var(--c)}header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--linho);transition:opacity .5s}header.no{color:#f8f0e5}header.no::before{opacity:0}header.some{transform:translateY(-100%)}
+header nav{display:flex;gap:clamp(18px,2.6vw,42px);align-items:center;font-weight:500;font-size:17px}header nav a{padding:10px 0}
+#mov{display:flex;align-items:center;gap:10px;background:none;border:0;min-height:44px;padding:0;font-weight:500;font-size:16px}#mov::before{content:"";width:46px;height:26px;border-radius:20px;background:radial-gradient(circle at 33px 13px,#fff 9.5px,#fff0 10.5px) var(--oliva);transition:background-position .3s}#mov[aria-pressed=false]::before{background:radial-gradient(circle at 13px 13px,#fff 9.5px,#fff0 10.5px) #9a968b}
+/* escolha do cuidado */
+#cuidar{padding-block:clamp(64px,8vw,120px) clamp(50px,6vw,90px);text-align:center;overflow:hidden}#cuidar h2{font:600 clamp(36px,4.7vw,76px)/1.04 N,serif}
+#roda{display:flex;gap:clamp(10px,1.1vw,18px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-top:clamp(26px,3.4vw,54px);padding:22px max(20px,5vw) 30px;perspective:1500px}
+.k{flex:1 0 clamp(210px,14.2vw,300px);scroll-snap-align:center;border:0;padding:0;background:#efe3d0;border-radius:20px;overflow:hidden;font-weight:600;font-size:21px;color:var(--tinta);transform:rotateY(var(--g,0deg));transition:transform .8s var(--c),box-shadow .6s;box-shadow:0 10px 24px #6b4a2a1c}.k span{display:block;overflow:hidden;aspect-ratio:19/31}.k img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.4s var(--c)}.k b{display:block;padding:17px 8px 20px;font-weight:600}
+.k:hover,.k[aria-pressed=true]{transform:translateY(-12px);box-shadow:0 26px 46px #6b4a2a3d}.k:hover img,.k[aria-pressed=true] img{transform:scale(1.07)}.k[aria-pressed=true] b{background:var(--argila);color:#fff}
+.set{display:flex;justify-content:center;gap:16px}.set button{width:54px;height:54px;border-radius:50%;border:2px solid var(--oliva);background:none;font-size:22px;transition:background .3s,color .3s}.set button:hover{background:var(--oliva);color:#fff}#sobre{max-width:34em;margin:20px auto 26px;min-height:3em;padding-inline:20px}
+/* atendimentos com o joelho */
+#at{background:linear-gradient(90deg,#28301d,#2d3620);color:#f8f0e5;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:4vw;overflow:hidden;align-items:center;padding-right:0}#at>div:first-child{padding-block:clamp(56px,7vw,110px)}#at h2{font:400 clamp(42px,4.8vw,78px)/1 N,serif}
+#jo{align-self:stretch;position:relative;min-height:300px;-webkit-mask-image:linear-gradient(90deg,#0000,#000 22%);mask-image:linear-gradient(90deg,#0000,#000 22%)}#jo img{position:absolute;inset:-6% 0;width:100%;height:112%;object-fit:cover;object-position:62% 50%;will-change:transform}
+details{border-bottom:1px solid #f8f0e566}summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:66px;font-size:clamp(20px,1.6vw,25px)}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:32px;font-weight:300;transition:transform .5s var(--c)}details[open] summary::after{transform:rotate(45deg)}details p{padding:0 40px 22px 0;color:#d9d6c6}#at .rs{margin-bottom:14px}
+/* visita e contato */
+#fim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(34px,7vw,130px);padding-block:clamp(60px,8vw,130px)}#fim h2{font:600 clamp(36px,4.2vw,68px)/1.04 N,serif}ol{list-style:none;padding:0;margin:34px 0 0}ol li{padding:0 0 26px 34px;border-left:3px solid #c9bd9f;position:relative}ol li::before{content:"";position:absolute;left:-10px;top:5px;width:17px;height:17px;border-radius:50%;background:var(--argila)}ol li:last-child{border-color:#0000}ol b{display:block;font-size:22px}
+fieldset{border:0;margin:0 0 22px;padding:0}legend{padding:0;margin-bottom:10px;font-weight:600}.o{display:inline-block;margin:0 6px 8px 0}.o input{position:absolute;opacity:0}.o span{display:block;padding:10px 18px;border-radius:99px;background:#eadfcb;cursor:pointer;transition:background .3s,color .3s}.o input:checked+span{background:var(--mata);color:#fff}.o input:focus-visible+span{outline:3px solid var(--mel);outline-offset:2px}#msg{background:#fff;border-radius:18px 18px 18px 5px;padding:18px 20px;margin-bottom:18px;min-height:88px}
+footer{background:var(--mata);color:#dcd9c8;font-size:14px;padding-block:22px}
+@media(max-width:900px){header{height:72px}header nav a{display:none}.lg{font-size:34px}
+#lado{width:100%;top:46svh;padding:26px 20px 0}#lado h1{font-size:clamp(38px,11vw,64px)}#lado p{margin:10px 0 18px;font-size:19px}#lado .b{width:100%;justify-content:center}#onda{bottom:84px;height:60px}#cinta{height:62px;font-size:13.5px;padding-inline:10px;gap:8px}#cinta span{gap:6px}#cinta svg{width:20px;height:20px;flex:none}
+#veu{background:linear-gradient(0deg,#120d09f2 4%,#120d0900 58%)}.fala,#f3{top:auto;bottom:9svh;right:20px}.fala h2{font-size:clamp(46px,13.5vw,76px)}.fala .b{margin-top:22px}
+#at,#fim{grid-template-columns:1fr}#at{padding-right:0}#at>div:first-child{padding:52px 20px 8px 0}#jo{height:300px;-webkit-mask-image:linear-gradient(#0000,#000 24%);mask-image:linear-gradient(#0000,#000 24%)}.k{flex-basis:64vw;max-width:300px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style></head><body>
+<header class="m" id="top"><a class="lg" href="#hist" aria-label="Equilibry, início">Equilibry<svg viewBox="0 0 110 14" fill="none"><path d="M2 9C32-4 60 19 108 4" stroke="#c26a3a" stroke-width="3" stroke-linecap="round"/></svg></a><nav><a href="#cuidar">Cuidados</a><a href="#visita">Primeira visita</a><a href="#marcar">Marcar</a><button id="mov" aria-pressed="true">Movimento</button></nav></header>
+<section id="hist"><div id="palco">
+<div class="quadro" id="costas"><img id="pele" alt="Costas de um homem em avaliação"><div id="osso" style="position:absolute;inset:0"><img id="ossoi" alt=""><img id="esp" src="espinha.webp" alt=""></div></div>
+<div id="fio"></div><img id="consulta" src="consulta.webp" alt="Fisioterapeuta avalia o ombro de um paciente"><div id="veu"></div>
+<div class="fala" id="f2"><h2>O corpo em<br>movimento.</h2><i class="rs"></i></div>
+<div class="fala" id="f3"><h2>Ombro e<br>coluna</h2><i class="rs"></i><a class="b" href="#cuidar">Explorar cuidados <i>↓</i></a></div>
+<div id="lado"><h1>Seu corpo em equilíbrio.</h1><p>Fisioterapia no Gama para adultos e crianças.</p><a class="b" href="#marcar">Agendar avaliação <i>↗</i></a><svg id="onda" preserveAspectRatio="none" viewBox="0 0 600 200" fill="none" aria-hidden="true"><path stroke="#8b8f55" stroke-width="4" vector-effect="non-scaling-stroke"/></svg></div>
+<div id="cinta"><span><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/></svg>Convênio e particular</span><span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2.5V6M16 2.5V6"/></svg>Segunda a sexta, 7h às 20h</span><span><svg viewBox="0 0 24 24"><circle cx="11" cy="4" r="1.6"/><path d="M11 8v6h5l3 5M11 11h4M8.500 11.500a5 5 0 1 0 6.200 7"/></svg>Entrada acessível</span></div>
+</div></section>
+<section id="cuidar"><h2 class="m">O que você quer cuidar?</h2><div id="roda" tabindex="0" aria-label="Cuidados"></div><p id="sobre" aria-live="polite"></p><div class="set"><button id="vo" aria-label="Anterior">←</button><button id="ir" aria-label="Próximo">→</button></div></section>
+<section id="at" class="m"><div><h2>Atendimentos</h2><i class="rs"></i><div id="lista"></div></div><div id="jo"><img src="joelho.webp" alt="Escultura anatômica do joelho" loading="lazy"></div></section>
+<section id="fim" class="m"><div id="visita"><h2>Sua primeira visita</h2><ol><li><b>Você conta</b>O que sente, desde quando e o que quer voltar a fazer.</li><li><b>O fisioterapeuta avalia</b>Movimento, força e postura, no seu ritmo.</li><li><b>Vocês combinam</b>O cuidado indicado para o seu caso e os próximos encontros.</li></ol></div>
+<form id="marcar"><fieldset><legend>O atendimento é para</legend><div id="q"></div></fieldset><fieldset><legend>O que você procura</legend><div id="cc"></div></fieldset><p id="msg" aria-live="polite"></p><button class="b">Agendar avaliação <i>↗</i></button></form></section>
+<footer class="m">Proposta de site não oficial para a clínica Equilibry. Demonstração: nada é enviado, e horários, convênios e atendimentos ainda serão confirmados. Pessoas e imagens são ilustrativas.</footer>
+<script>
+{const $=i=>document.getElementById(i),K=[['Ortopedia','Músculos, ossos e articulações: dor, limitação de movimento e recuperação de lesão ou cirurgia.'],['Pediatria','Acompanhamento do movimento no ritmo e no jeito da criança.'],['Pélvica','Cuidado reservado com os músculos da região pélvica.'],['Pilates','Exercícios de controle, postura e movimento.'],['RPG','Posturas e alongamentos que olham o corpo como um todo.'],['Acupuntura','Agulhas finas em pontos do corpo, com indicação caso a caso.']];
+const pq=innerWidth<900&&(devicePixelRatio||1)*innerHeight<1500;$('pele').src=pq?'pele-p.webp':'pele.webp';$('ossoi').src=pq?'osso-p.webp':'osso.webp';
+$('roda').innerHTML=K.map((k,i)=>`<button class="k" style="--g:${[9,5,2,-2,-5,-9][i]}deg" aria-pressed="false"><span><img src="c${i}.webp" alt="" loading="lazy" draggable="false"></span><b>${k[0]}</b></button>`).join('');
+$('lista').innerHTML=K.map((k,i)=>`<details name="a"${i?'':' open'}><summary>${k[0]==='Ortopedia'?'Fisioterapia ortopédica':k[0]==='Pediatria'?'Fisioterapia pediátrica':k[0]==='Pélvica'?'Fisioterapia pélvica':k[0]}</summary><p>${k[1]}</p></details>`).join('');
+const op=(id,l)=>$(id).innerHTML=l.map((x,i)=>`<label class="o"><input type="radio" name="${id}" value="${x}"${i?'':' checked'}><span>${x}</span></label>`).join('');op('q',['Mim','Uma criança','Outra pessoa']);op('cc',['Ainda não sei',...K.map(k=>k[0])]);
+const f=$('marcar'),mt=()=>{const c=f.cc.value;$('msg').textContent=`Olá! Quero agendar uma avaliação ${({'Mim':'para mim','Uma criança':'para uma criança','Outra pessoa':'para outra pessoa'})[f.q.value]}. ${c==='Ainda não sei'?'Ainda não sei qual cuidado preciso.':'Tenho interesse em '+(/^[A-Z]{2}/.test(c)?c:c==='Pélvica'?'fisioterapia pélvica':c.toLowerCase())+'.'}`};f.onchange=mt;mt();f.onsubmit=e=>{e.preventDefault();$('msg').textContent='Demonstração: nada foi enviado.'};
+const ks=[...$('roda').children];let at=0;const esc=(i,rola)=>{at=(i+6)%6;ks.forEach((k,j)=>k.setAttribute('aria-pressed',j===at));$('sobre').textContent=K[at][1];f.cc.value=K[at][0];mt();if(rola){const r=$('roda'),k=ks[at];r.scrollTo({left:k.offsetLeft-(r.clientWidth-k.offsetWidth)/2,behavior:mv?'smooth':'auto'})}};
+let mv=!matchMedia('(prefers-reduced-motion:reduce)').matches;ks.forEach((k,i)=>k.onclick=()=>esc(i,true));$('vo').onclick=()=>esc(at-1,true);$('ir').onclick=()=>esc(at+1,true);esc(0);f.cc.value='Ainda não sei';mt();
+$('mov').onclick=()=>{mv=!mv;$('mov').setAttribute('aria-pressed',mv);pede()};$('mov').setAttribute('aria-pressed',mv);
+/* cena */
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),tr=(p,a,b)=>{const t=cl((p-a)/(b-a));return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;let W=0,H=0,cel=false,p=0,mx=0,x=0,q=0;const AR=1182/665;
+const mede=()=>{W=$('palco').clientWidth;H=$('palco').clientHeight;cel=W<=900;const w=Math.max(W,H*AR);$('costas').style.width=w+'px';$('costas').style.height=w/AR+'px';$('consulta').style.width='1000px';pede()};
+const onda=t=>{const y=(k,b)=>b+Math.sin(t*.7+k)*12;$('onda').firstChild.setAttribute('d',`M0 ${y(0,130)}C90 ${y(.6,120)} 130 ${y(1.2,180)} 240 ${y(2,172)}S430 ${y(3.2,40)} 600 ${y(4,30)}`)};onda(0);
+const pinta=()=>{q=0;const d=$('hist').offsetHeight-H,alvo=cl(scrollY/d);p=mv?p+(alvo-p)*.085:alvo;x+=(mx-x)*.06;if(Math.abs(alvo-p)<.0002)p=alvo;
+ if(scrollY<d+H){
+  const a=tr(p,.02,.2),z=tr(p,.12,.36),topo=cel?72:86,bx=cel?W:W*.58,by=cel?H*.46-topo:H-topo-74;/* foto da consulta: do quadro à tela cheia, depois entra no ombro */
+  const s0=Math.max(bx,by)/1000,s1=Math.max(W,H)/1000*1.02,s=mix(s0,s1,a)*(1+z*.85),X0=(bx-1000*s0)/2,Y0=topo+(by-1000*s0)*.34,X1=(W-1000*s1)/2,Y1=(H-1000*s1)*.42;let X=mix(X0,X1,a),Y=mix(Y0,Y1,a);const px=W*.5,py=H*.62,kz=1+z*.85;X=px-(px-X)*kz;Y=py-(py-Y)*kz;
+  const c=$('consulta');c.style.transform=`translate3d(${X}px,${Y}px,0) scale(${s})`;c.style.opacity=1-tr(p,.24,.35);c.style.visibility=p>.36?'hidden':'visible';
+  $('lado').style.transform=cel?`translate3d(0,${a*62}%,0)`:`translate3d(${a*102}%,0,0)`;$('lado').style.visibility=a>=1?'hidden':'visible';$('cinta').style.transform=`translate3d(0,${a*110}%,0)`;
+  const b=tr(p,.22,.52),dx=cel?-.105*$('costas').offsetWidth:0;$('costas').style.transform=`translate3d(calc(-50% + ${dx+x*-14}px),calc(-50% + ${(1-b)*24-(cel?H*.03:0)}px),0) scale(${mix(1.16,1.02,b)+tr(p,.8,1)*.05})`;$('costas').style.visibility=p<.2?'hidden':'visible';
+  const r=mix(112,cel?8:-10,tr(p,.42,.7))+(p>.4&&p<.72?x*5:0);$('osso').style.setProperty('--r',r+'%');$('esp').style.setProperty('--v',mix(-12,112,tr(p,.68,.86))+'%');
+  const bo=$('costas').offsetWidth;$('fio').style.opacity=tr(p,.42,.48)*(1-tr(p,.64,.7));$('fio').style.transform=`translate3d(${W/2+dx+(r/100-.5)*bo}px,0,0)`;$('veu').style.opacity=tr(p,.26,.38);
+  for(const[i,a0,a1,b0,b1]of[['f2',.33,.41,.6,.67],['f3',.72,.8,2,3]]){const e=tr(p,a0,a1),o=tr(p,b0,b1),v=e*(1-o),n=$(i);n.style.opacity=v;n.style.visibility=v<.01?'hidden':'visible';n.style.transform=`translate3d(0,${(1-e)*46-o*46}px,0)`}
+ }
+ const h=$('top');h.classList.toggle('no',p>(cel?.13:.165)&&scrollY<d+H-90);h.classList.toggle('some',scrollY>d+H-60);
+ const j=$('jo').getBoundingClientRect();if(mv&&j.top<H&&j.bottom>0)$('jo').firstChild.style.transform=`translate3d(0,${((j.top+j.height/2)/H-.5)*-5}%,0) rotate(${((j.top+j.height/2)/H-.5)*2.4}deg)`;
+ if(p!==alvo||Math.abs(mx-x)>.004)pede()};const pede=()=>{q=q||requestAnimationFrame(pinta)};
+addEventListener('scroll',pede,{passive:true});addEventListener('resize',mede);$('palco').addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/W-.5;pede()}},{passive:true});mede();
+let ult=0;const resp=t=>{if(mv&&scrollY<H*.6&&!document.hidden&&t-ult>33){ult=t;onda(t/1000)}requestAnimationFrame(resp)};requestAnimationFrame(resp)}
+</script></body></html>

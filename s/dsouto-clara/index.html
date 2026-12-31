@@ -5,8 +5,8 @@
 <meta name="robots" content="noindex">
 <meta name="claude:search" content="Protótipo de site simples de barbearia, com luz da manhã, verde sálvia e madeira clara. O visitante escolhe o serviço em uma lista e pede horário.">
 <style>
-@font-face{font-family:News;src:url(../../m/f63795b3827e03.woff2) format('woff2');font-weight:200 800;font-display:swap}
-@font-face{font-family:Fig;src:url(../../m/e5ff56ccce1cd7.woff2) format('woff2');font-weight:300 900;font-display:swap}
+@font-face{font-family:News;src:url(../../m/a113.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:Fig;src:url(../../m/a105.woff2) format('woff2');font-weight:300 900;font-display:swap}
 :root{--v:#3d4a3a;--r:#eeebe5;--t:#22261f;--m:#c99a68;--g:clamp(20px,4.6vw,76px)}
 *{box-sizing:border-box;margin:0;min-width:0}html{scroll-behavior:smooth;color-scheme:light;background:var(--r)}
 body{font:400 18px/1.6 Fig,system-ui,sans-serif;color:var(--t);background:var(--r);overflow-x:clip}
@@ -39,14 +39,14 @@ dialog{margin:auto;border:0;border-radius:12px;background:#fff;color:var(--t);pa
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style></head><body>
 <header class="topo"><div><a class="m" href="#">DSouto</a><h1>Seu corte, com calma.</h1><p>Barbearia no Setor Central do Gama. Escolha o serviço, peça seu horário e venha sem pressa.</p><div class="a"><a class="b" href="#servicos">Marcar horário</a><a href="#onde">Onde fica</a></div></div>
-<figure><video id="v" muted loop playsinline preload="auto" poster="../../m/0ae07e597e4e61.webp" src="../../m/70ae3ff03d0758.mp4" aria-label="Barbeiro corta o cabelo de um cliente com tesoura e pente"></video></figure></header>
+<figure><video id="v" muted loop playsinline preload="auto" poster="../../m/a003.webp" src="../../m/a054.mp4" aria-label="Barbeiro corta o cabelo de um cliente com tesoura e pente"></video></figure></header>
 <main>
 <section class="serv" id="servicos"><form id="fm"><h2>O que você quer fazer?</h2>
 <label class="s"><input type="radio" name="s" id="s1" value="Corte" checked><b>Corte</b><span>Na tesoura ou na máquina, com acabamento.</span></label>
 <label class="s"><input type="radio" name="s" id="s2" value="Barba"><b>Barba</b><span>Desenho, volume e contorno.</span></label>
 <label class="s"><input type="radio" name="s" id="s3" value="Corte + barba"><b>Corte + barba</b><span>Os dois na mesma visita.</span></label>
-<button class="b v">Pedir horário no WhatsApp</button></form><img src="../../m/13a80dbe0a6e05.webp" alt="Toalhas, espuma, pincel, navalha de segurança e tesoura sobre a bancada" loading="lazy"></section>
-<section class="vis" id="onde"><img src="../../m/655eb7169f5bc9.webp" alt="Sala clara com duas cadeiras e dois espelhos redondos" loading="lazy"><div class="ficha"><h2>Venha nos visitar</h2><dl><dt>Endereço</dt><dd>Quadra 1, nº 25, Setor Central, Gama, DF</dd><dt>WhatsApp</dt><dd>A confirmar</dd><dt>Horários</dt><dd>A confirmar com a barbearia</dd></dl><a class="b v" href="https://www.google.com/maps/search/?api=1&query=Barbearia+DSouto+Setor+Central+Gama+DF" target="_blank" rel="noopener">Ver no mapa</a></div></section>
+<button class="b v">Pedir horário no WhatsApp</button></form><img src="../../m/a007.webp" alt="Toalhas, espuma, pincel, navalha de segurança e tesoura sobre a bancada" loading="lazy"></section>
+<section class="vis" id="onde"><img src="../../m/a050.webp" alt="Sala clara com duas cadeiras e dois espelhos redondos" loading="lazy"><div class="ficha"><h2>Venha nos visitar</h2><dl><dt>Endereço</dt><dd>Quadra 1, nº 25, Setor Central, Gama, DF</dd><dt>WhatsApp</dt><dd>A confirmar</dd><dt>Horários</dt><dd>A confirmar com a barbearia</dd></dl><a class="b v" href="https://www.google.com/maps/search/?api=1&query=Barbearia+DSouto+Setor+Central+Gama+DF" target="_blank" rel="noopener">Ver no mapa</a></div></section>
 </main>
 <footer><p>Protótipo de demonstração, ainda não aprovado pela barbearia. Endereço e telefone vieram de um cadastro público e precisam ser confirmados. Lugar e pessoas das imagens foram criados por inteligência artificial e são ilustrativos.</p></footer>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Mensagem pronta</h2><p>No site publicado, este botão abre o WhatsApp da barbearia com o texto abaixo. Nesta demonstração, nada foi enviado.</p><blockquote id="msg"></blockquote><button class="b" id="fechar">Voltar</button></dialog>
