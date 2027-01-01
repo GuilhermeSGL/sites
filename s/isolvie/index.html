@@ -1028,6 +1028,7 @@
     </div>
 
     <canvas id="bottle-canvas" aria-hidden="true"></canvas>
+    <img id="bottle-img" alt="Frasco de perfume Isolvie Íris" hidden>
 
     <div class="chrome" id="chrome">
       <header class="nav">
@@ -2645,8 +2646,8 @@
         const cx = (vw * 0.5 + bottle.x * unitPx) * dpr;
         const cy = (vh * 0.5 - bottle.y * unitPx) * dpr; // WebGL bottom-up!
         const capExtra = bottle.cap * 1.15;
-        const padX = sPx * 1.95;
-        const padBot = sPx * 2.05;
+        const padX = sPx * 2.6;
+        const padBot = sPx * 2.5;
         const padTop = sPx * (1.85 + capExtra);
 
         const x0 = clamp(Math.floor(cx - padX), 0, canvas.width);
@@ -2939,12 +2940,25 @@
           }
         }
 
+        placeBottleImg();
+
         // Stop loop completely at rest once 24 samples are accumulated
         const needMoreSamples = webglReady && glState && glState.sampleCount < 24;
         if (isMoving || needMoreSamples || (glState && !shaderCompiled)) {
           rafId = requestAnimationFrame(tick);
         }
       }
+
+      /* aparelho sem 3D: mostra o frasco em imagem, no mesmo lugar */
+      const bottleImg = document.getElementById("bottle-img");
+      function placeBottleImg() {
+        if (webglReady) return;
+        if (!bottleImg.src) bottleImg.src = "frasco.webp";
+        bottleImg.hidden = false;
+        const s = bottle.s * unitPx;
+        bottleImg.style.cssText = `position:fixed;z-index:3;pointer-events:none;max-width:none;width:${3.9 * s}px;height:${4.1 * s}px;left:${vw / 2 + bottle.x * unitPx - 1.95 * s}px;top:${vh / 2 + bottle.y * unitPx - 2.05 * s}px`;
+      }
+      canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); webglReady = false; placeBottleImg(); });
 
       // ==================== RESIZE ====================
       let resizeTimer = 0;
@@ -2963,11 +2977,13 @@
             bottle.float = pose.float;
           }
           requestRenderReset();
+          placeBottleImg();
         }, 60);
       });
 
       // ==================== LOAD SEQUENCE ====================
       initWebGL();
+      placeBottleImg();
       setSectionAria(0);
       updateNavAndNextUI(0);
       applyNightVisuals(0);
