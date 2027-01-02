@@ -64,6 +64,9 @@ def run(root,cases,out):
      row['checks'].update({'title':actual['title'],'viewport':actual['viewport'],'reduced_motion_emulated':actual['reduced']==(case['motion']=='reduce'),'no_horizontal_overflow':actual['overflow']<=2,'demo_noindex':case['path']=='index.html' or actual['noindex'],'initial_content':actual['bodyText']>0 or actual['elements']>0})
      page.keyboard.press('Tab')
      row['details']['first_focus']=page.evaluate("document.activeElement?.tagName||''")
+     if case['path']=='s/oat-ember/index.html' and case['motion']=='reduce':
+      row['checks']['oat_static_fallback']=page.evaluate("document.documentElement.classList.contains('sem3d')")
+      row['checks']['oat_static_no_canvas_animation']=page.evaluate("getComputedStyle(document.getElementById('ringCanvas')).display==='none'")
      row['checks']['no_uncaught_error']=not row['errors'];row['checks']['no_local_http_error']=not row['local_http_errors']
      row['status']='passed' if all(row['checks'].values()) else 'failed'
     except Exception as exc:row['errors'].append(str(exc)[:700])
