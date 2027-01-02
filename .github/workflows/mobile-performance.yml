@@ -1,0 +1,100 @@
+name: Mobile performance QA
+on:
+  push:
+    branches: [perf/mobile-adaptive]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Inventory media
+        run: |
+          mkdir -p /tmp/razan-qa
+          git ls-files -z | python3 -c 'import sys,os; p=[os.fsdecode(x) for x in sys.stdin.buffer.read().split(bytes([0])) if x]; a=sorted([(os.path.getsize(x),x) for x in p if os.path.isfile(x) and x.lower().endswith((".mp4",".webm",".jpg",".jpeg",".png",".webp",".avif",".woff2"))],reverse=True); print("bytes,path"); print("\n".join(f"{n},{x}" for n,x in a))' > /tmp/razan-qa/media.csv
+          head -30 /tmp/razan-qa/media.csv
+      - name: Check inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess
+          class Parser(HTMLParser):
+              active=False
+              scripts=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag=='script' and not dict(attrs).get('src') and dict(attrs).get('type','') in ('','text/javascript','module'):
+                      self.active=True
+                      self.scripts.append('')
+              def handle_endtag(self,tag):
+                  if tag=='script': self.active=False
+              def handle_data(self,data):
+                  if self.active: self.scripts[-1]+=data
+          p=Parser()
+          p.feed(Path('index.html').read_text())
+          for i,s in enumerate(p.scripts):
+              f=Path(f'/tmp/razan-qa/script-{i}.mjs')
+              f.write_text(s)
+              subprocess.run(['node','--check',str(f)],check=True)
+          PY
+      - name: Serve site locally
+        run: |
+          mkdir -p /tmp/razan-web
+          ln -s "$GITHUB_WORKSPACE" /tmp/razan-web/sites
+          python3 -m http.server 8080 --directory /tmp/razan-web > /tmp/razan-qa/server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://localhost:8080/sites/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: Lighthouse mobile and desktop
+        run: |
+          npm install --prefix /tmp/razan-lh lighthouse@12
+          for mode in mobile desktop; do
+            for run in 1 2 3; do
+              args=()
+              if [ "$mode" = desktop ]; then args+=(--preset=desktop); fi
+              /tmp/razan-lh/node_modules/.bin/lighthouse http://localhost:8080/sites/ "${args[@]}" --chrome-flags="--headless --no-sandbox" --output=json --output=html --output-path="/tmp/razan-qa/$mode-$run"
+            done
+          done
+      - name: Print Lighthouse metrics
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, glob
+          for f in sorted(glob.glob('/tmp/razan-qa/*.json')):
+              d=json.load(open(f))
+              a=d.get('audits',{})
+              print(f, json.dumps({'performance':d.get('categories',{}).get('performance',{}).get('score'), **{k:a.get(k,{}).get('numericValue') for k in ['largest-contentful-paint','total-blocking-time','cumulative-layout-shift','speed-index','total-byte-weight']}}))
+          PY
+      - name: Compress preview candidates without replacing originals
+        run: |
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          bash scripts/optimize-preview-media.sh | tee /tmp/razan-qa/compression.log
+          if [ -d optimized ]; then mv optimized /tmp/razan-qa/optimized; fi
+      - name: Compare main baseline
+        run: |
+          git fetch --depth=1 origin main
+          git worktree add --detach /tmp/razan-baseline FETCH_HEAD
+          ln -s /tmp/razan-baseline /tmp/razan-web/baseline
+          for mode in mobile desktop; do
+            args=()
+            if [ "$mode" = desktop ]; then args+=(--preset=desktop); fi
+            /tmp/razan-lh/node_modules/.bin/lighthouse http://localhost:8080/baseline/ "${args[@]}" --chrome-flags="--headless --no-sandbox" --output=json --output-path="/tmp/razan-qa/baseline-$mode.json"
+          done
+          python3 - <<'PY'
+          import json,glob
+          for f in sorted(glob.glob('/tmp/razan-qa/*.json')):
+              d=json.load(open(f)); a=d.get('audits',{})
+              print(f, d.get('categories',{}).get('performance',{}).get('score'), {k:a.get(k,{}).get('numericValue') for k in ['largest-contentful-paint','total-blocking-time','cumulative-layout-shift','total-byte-weight']})
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: razan-mobile-qa
+          path: /tmp/razan-qa
