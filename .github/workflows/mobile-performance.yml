@@ -1,0 +1,69 @@
+name: Mobile performance QA
+on:
+  push:
+    branches: [perf/mobile-adaptive]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Inventory media
+        run: |
+          mkdir -p /tmp/razan-qa
+          git ls-files -z | python3 -c 'import sys,os; p=[os.fsdecode(x) for x in sys.stdin.buffer.read().split(bytes([0])) if x]; a=sorted([(os.path.getsize(x),x) for x in p if os.path.isfile(x) and x.lower().endswith((".mp4",".webm",".jpg",".jpeg",".png",".webp",".avif",".woff2"))],reverse=True); print("bytes,path"); print("\n".join(f"{n},{x}" for n,x in a))' > /tmp/razan-qa/media.csv
+          head -30 /tmp/razan-qa/media.csv
+      - name: Check inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess
+          class Parser(HTMLParser):
+              active=False
+              scripts=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag=='script' and not dict(attrs).get('src') and dict(attrs).get('type','') in ('','text/javascript','module'):
+                      self.active=True
+                      self.scripts.append('')
+              def handle_endtag(self,tag):
+                  if tag=='script': self.active=False
+              def handle_data(self,data):
+                  if self.active: self.scripts[-1]+=data
+          p=Parser()
+          p.feed(Path('index.html').read_text())
+          for i,s in enumerate(p.scripts):
+              f=Path(f'/tmp/razan-qa/script-{i}.mjs')
+              f.write_text(s)
+              subprocess.run(['node','--check',str(f)],check=True)
+          PY
+      - name: Serve site locally
+        run: |
+          mkdir -p /tmp/razan-web
+          ln -s "$GITHUB_WORKSPACE" /tmp/razan-web/sites
+          python3 -m http.server 8080 --directory /tmp/razan-web > /tmp/razan-qa/server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://localhost:8080/sites/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: Lighthouse mobile and desktop
+        run: |
+          npm install --prefix /tmp/razan-lh lighthouse@12
+          for mode in mobile desktop; do
+            for run in 1 2 3; do
+              args=()
+              if [ "$mode" = desktop ]; then args+=(--preset=desktop); fi
+              /tmp/razan-lh/node_modules/.bin/lighthouse http://localhost:8080/sites/ "${args[@]}" --chrome-flags="--headless --no-sandbox" --output=json --output=html --output-path="/tmp/razan-qa/$mode-$run"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: razan-mobile-qa
+          path: /tmp/razan-qa
