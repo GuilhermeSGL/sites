@@ -72,6 +72,27 @@ jobs:
               a=d.get('audits',{})
               print(f, json.dumps({'performance':d.get('categories',{}).get('performance',{}).get('score'), **{k:a.get(k,{}).get('numericValue') for k in ['largest-contentful-paint','total-blocking-time','cumulative-layout-shift','speed-index','total-byte-weight']}}))
           PY
+      - name: Compress preview candidates without replacing originals
+        run: |
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          bash scripts/optimize-preview-media.sh | tee /tmp/razan-qa/compression.log
+          if [ -d optimized ]; then mv optimized /tmp/razan-qa/optimized; fi
+      - name: Compare main baseline
+        run: |
+          git fetch --depth=1 origin main
+          git worktree add --detach /tmp/razan-baseline FETCH_HEAD
+          ln -s /tmp/razan-baseline /tmp/razan-web/baseline
+          for mode in mobile desktop; do
+            args=()
+            if [ "$mode" = desktop ]; then args+=(--preset=desktop); fi
+            /tmp/razan-lh/node_modules/.bin/lighthouse http://localhost:8080/baseline/ "${args[@]}" --chrome-flags="--headless --no-sandbox" --output=json --output-path="/tmp/razan-qa/baseline-$mode.json"
+          done
+          python3 - <<'PY'
+          import json,glob
+          for f in sorted(glob.glob('/tmp/razan-qa/*.json')):
+              d=json.load(open(f)); a=d.get('audits',{})
+              print(f, d.get('categories',{}).get('performance',{}).get('score'), {k:a.get(k,{}).get('numericValue') for k in ['largest-contentful-paint','total-blocking-time','cumulative-layout-shift','total-byte-weight']})
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
