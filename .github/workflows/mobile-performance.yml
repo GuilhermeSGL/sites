@@ -62,6 +62,16 @@ jobs:
               /tmp/razan-lh/node_modules/.bin/lighthouse http://localhost:8080/sites/ "${args[@]}" --chrome-flags="--headless --no-sandbox" --output=json --output=html --output-path="/tmp/razan-qa/$mode-$run"
             done
           done
+      - name: Print Lighthouse metrics
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, glob
+          for f in sorted(glob.glob('/tmp/razan-qa/*.json')):
+              d=json.load(open(f))
+              a=d.get('audits',{})
+              print(f, json.dumps({'performance':d.get('categories',{}).get('performance',{}).get('score'), **{k:a.get(k,{}).get('numericValue') for k in ['largest-contentful-paint','total-blocking-time','cumulative-layout-shift','speed-index','total-byte-weight']}}))
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
